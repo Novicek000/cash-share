@@ -303,7 +303,7 @@ fun HomeScreen(
                         }
                     },
                     onDelete = { toDelete = entry },
-                    modifier = Modifier.animateItem().popIn(index),
+                    modifier = Modifier.animateItem().popIn(if (index < 6) index else 0),
                 ) {
                     when (entry) {
                         is Entry.PersonEntry -> PersonCard(

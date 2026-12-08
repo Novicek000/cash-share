@@ -93,7 +93,7 @@ fun SummaryScreen(onOpenDebt: (Long) -> Unit, onOpenStats: () -> Unit = {}) {
                 ElevatedCard(
                     onClick = onOpenStats,
                     shape = MaterialTheme.shapes.large,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).pressBounce().popIn(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).pressBounce().popIn(),
                 ) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.BarChart, null, tint = MaterialTheme.colorScheme.primary)
@@ -118,7 +118,7 @@ fun SummaryScreen(onOpenDebt: (Long) -> Unit, onOpenStats: () -> Unit = {}) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                     shape = MaterialTheme.shapes.extraLarge,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).animateItem().popIn(index + 1),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).animateItem().popIn(index + 1),
                 ) {
                     Column(Modifier.padding(24.dp)) {
                         Text("$cur · ${Money.displayName(cur)}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

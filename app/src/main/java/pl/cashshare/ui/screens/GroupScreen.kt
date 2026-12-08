@@ -1,5 +1,7 @@
 package pl.cashshare.ui.screens
 
+import pl.cashshare.ui.theme.pressBounce
+import pl.cashshare.ui.theme.popIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -118,7 +120,7 @@ fun GroupScreen(groupId: String, onEdit: (String) -> Unit, onBack: () -> Unit, o
                             containerColor = if (owe) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
                         ),
                         shape = MaterialTheme.shapes.extraLarge,
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(16.dp).popIn(),
                     ) {
                         Column(Modifier.padding(24.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -170,7 +172,7 @@ fun GroupScreen(groupId: String, onEdit: (String) -> Unit, onBack: () -> Unit, o
                     ElevatedCard(
                         onClick = { if (!done) payFor = person.id else onOpenPerson(person.id) },
                         shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).pressBounce(),
                     ) {
                         Column(Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -265,8 +267,9 @@ fun GroupScreen(groupId: String, onEdit: (String) -> Unit, onBack: () -> Unit, o
     if (confirmDelete && g != null) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.delete_debt)) },
-            text = { Text(stringResource(R.string.delete_debt_confirm, g.title)) },
+            icon = { Icon(Icons.Default.Delete, null) },
+            title = { Text(stringResource(R.string.delete_entry_title)) },
+            text = { Text(stringResource(R.string.delete_entry_confirm, g.title)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false

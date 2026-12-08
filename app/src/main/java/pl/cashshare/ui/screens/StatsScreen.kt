@@ -103,14 +103,12 @@ fun StatsScreen(onBack: () -> Unit) {
             contentPadding = PaddingValues(
                 top = padding.calculateTopPadding() + 4.dp,
                 bottom = padding.calculateBottomPadding() + 24.dp,
-                start = 16.dp,
-                end = 16.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
             item {
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                     SegmentedButton(
                         selected = owe,
                         onClick = { direction = Direction.I_OWE },
@@ -126,7 +124,7 @@ fun StatsScreen(onBack: () -> Unit) {
                 }
             }
             item {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
                     listOf(6, 12).forEach { m ->
                         FilterChip(
                             selected = months == m,
@@ -149,7 +147,7 @@ fun StatsScreen(onBack: () -> Unit) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                     shape = MaterialTheme.shapes.extraLarge,
-                    modifier = Modifier.fillMaxWidth().popIn(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).popIn(),
                 ) {
                     Column(Modifier.padding(24.dp)) {
                         Text(
@@ -173,7 +171,7 @@ fun StatsScreen(onBack: () -> Unit) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                     shape = MaterialTheme.shapes.extraLarge,
-                    modifier = Modifier.fillMaxWidth().popIn(1),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).popIn(1),
                 ) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(24.dp),
@@ -186,10 +184,10 @@ fun StatsScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            item { SectionTitle(stringResource(R.string.stats_by_month), Modifier.padding(start = 0.dp)) }
+            item { SectionTitle(stringResource(R.string.stats_by_month)) }
             stats.reversed().filter { it.charged > 0 || it.repaid > 0 || it.forgiven > 0 }.forEach { m ->
                 item(key = m.month.toString()) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp).animateItem(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             m.month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
                                 .replaceFirstChar { it.titlecase(Locale.getDefault()) } + " " + m.month.year,

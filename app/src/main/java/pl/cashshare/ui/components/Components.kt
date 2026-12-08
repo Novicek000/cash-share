@@ -1,5 +1,6 @@
 package pl.cashshare.ui.components
 
+import androidx.compose.animation.core.animateFloat
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
