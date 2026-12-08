@@ -7,7 +7,11 @@ plugins {
 
 android {
     namespace = "pl.cashshare"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "pl.cashshare"
