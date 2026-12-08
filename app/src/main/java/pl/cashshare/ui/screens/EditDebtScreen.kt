@@ -194,7 +194,15 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
         items[i].title.isNotBlank() && (parsed[i] ?: 0L) > 0
     }
     val total = parsed.sumOf { it ?: 0L }
-    val peopleCount = picked.size
+    // A name typed in the field counts as a person even if "+" was not tapped.
+    val typed = personQuery.trim()
+    val pendingPerson = if (!editing && typed.isNotEmpty() && picked.none { it.name.equals(typed, ignoreCase = true) }) {
+        people.firstOrNull { it.name.equals(typed, ignoreCase = true) }
+            ?.let { PickedPerson(it.id, it.name, it.phone, it.avatarPath) }
+            ?: PickedPerson(0L, typed)
+    } else null
+    val allPeople = if (pendingPerson != null) picked + pendingPerson else picked
+    val peopleCount = allPeople.size
     val valid = peopleCount > 0 && itemsValid
     val multi = peopleCount > 1 && !editing
 
@@ -227,7 +235,11 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
             }
 
             // People
-            Text(stringResource(R.string.people), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Text(
+                stringResource(if (direction == Direction.I_OWE) R.string.who_i_owe else R.string.who_owes_me),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
             if (picked.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     picked.forEach { p ->
@@ -252,7 +264,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                             personQuery = it
                             peopleMenu = true
                         },
-                        label = { Text(stringResource(if (picked.isEmpty()) R.string.person else R.string.add_another_person)) },
+                        label = { Text(stringResource(if (picked.isEmpty()) R.string.person_name else R.string.add_another_person)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = {
@@ -429,6 +441,13 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            if (!valid) {
+                Text(
+                    stringResource(if (peopleCount == 0) R.string.need_person else R.string.need_items),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             Button(
                 enabled = valid,
                 onClick = {
@@ -451,10 +470,11 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                                 ),
                             )
                         } else {
-                            val ids = picked.map { p ->
+                            val ids = allPeople.map { p ->
                                 if (p.id != 0L) p.id
                                 else repo.addPerson(Person(name = p.name, phone = p.phone, avatarPath = p.avatarPath))
                             }
+                            val groupId = if (ids.size > 1) java.util.UUID.randomUUID().toString() else null
                             items.forEachIndexed { i, item ->
                                 val amt = parsed[i] ?: 0L
                                 val parts = if (multi && splitEqually) splitEvenly(amt, ids.size) else List(ids.size) { amt }
@@ -470,6 +490,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                                             startDate = if (monthly) startMillis else System.currentTimeMillis(),
                                             dueDate = if (monthly) null else dueMillis,
                                             note = note.trim(),
+                                            groupId = groupId,
                                         ),
                                     )
                                 }

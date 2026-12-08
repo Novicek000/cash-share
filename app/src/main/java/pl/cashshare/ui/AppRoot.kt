@@ -38,6 +38,7 @@ import pl.cashshare.repository
 import pl.cashshare.ui.screens.ArchiveScreen
 import pl.cashshare.ui.screens.DebtScreen
 import pl.cashshare.ui.screens.EditDebtScreen
+import pl.cashshare.ui.screens.GroupScreen
 import pl.cashshare.ui.screens.HomeScreen
 import pl.cashshare.ui.screens.OnboardingScreen
 import pl.cashshare.ui.screens.PersonScreen
@@ -52,10 +53,12 @@ object Routes {
     const val ARCHIVE = "archive"
     const val PERSON = "person/{id}"
     const val DEBT = "debt/{id}"
+    const val GROUP = "group/{gid}"
     const val EDIT = "edit?debtId={debtId}&personId={personId}&direction={direction}"
 
     fun person(id: Long) = "person/$id"
     fun debt(id: Long) = "debt/$id"
+    fun group(gid: String) = "group/$gid"
     fun edit(debtId: Long = 0, personId: Long = 0, direction: Int = -1) =
         "edit?debtId=$debtId&personId=$personId&direction=$direction"
 }
@@ -125,6 +128,7 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
                 composable(Routes.HOME, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
                     HomeScreen(
                         onOpenPerson = { nav.navigate(Routes.person(it)) },
+                        onOpenGroup = { nav.navigate(Routes.group(it)) },
                         onAddDebt = { dir -> nav.navigate(Routes.edit(direction = dir)) },
                         onOpenArchive = { nav.navigate(Routes.ARCHIVE) },
                     )
@@ -137,6 +141,14 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
                 }
                 composable(Routes.ARCHIVE) {
                     ArchiveScreen(onBack = { nav.popBackStack() }, onOpenDebt = { nav.navigate(Routes.debt(it)) })
+                }
+                composable(Routes.GROUP, arguments = listOf(navArgument("gid") { type = NavType.StringType })) { entry ->
+                    GroupScreen(
+                        groupId = entry.arguments?.getString("gid").orEmpty(),
+                        onBack = { nav.popBackStack() },
+                        onOpenDebt = { nav.navigate(Routes.debt(it)) },
+                        onOpenPerson = { nav.navigate(Routes.person(it)) },
+                    )
                 }
                 composable(Routes.PERSON, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                     val id = entry.arguments?.getLong("id") ?: 0L

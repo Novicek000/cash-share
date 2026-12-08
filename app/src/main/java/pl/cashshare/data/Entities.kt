@@ -56,6 +56,8 @@ data class Debt(
     val monthly: Boolean = false,
     /** For monthly debts: when the subscription stopped (no further instalments). */
     val endDate: Long? = null,
+    /** Debts saved together for several people share a group id and are shown as one entry. */
+    val groupId: String? = null,
 )
 
 @Serializable

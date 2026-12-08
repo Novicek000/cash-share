@@ -124,7 +124,7 @@
     <string name="people">Personnes</string>
     <string name="add_another_person">Ajouter une autre personne</string>
     <string name="add_person">Ajouter la personne</string>
-    <string name="people_hint">Tapez un nom puis +, ou choisissez un contact. Plusieurs personnes possibles.</string>
+    <string name="people_hint">Tapez simplement un nom, les contacts sont facultatifs. + pour ajouter d\'autres personnes.</string>
     <string name="items">Éléments</string>
     <string name="debt_title_hint_short">ex. Pizza</string>
     <string name="amount_per_month_short">Par mois</string>
@@ -149,6 +149,11 @@
     <string name="check_updates_desc">Vérifié automatiquement une fois par jour</string>
     <string name="checking">Vérification…</string>
     <string name="up_to_date">Vous avez la dernière version</string>
+    <string name="who_i_owe">À qui je dois ?</string>
+    <string name="who_owes_me">Qui me doit ?</string>
+    <string name="person_name">Nom</string>
+    <string name="need_person">Saisissez un nom pour enregistrer</string>
+    <string name="need_items">Chaque élément doit avoir une description et un montant</string>
     <plurals name="debts_count">
         <item quantity="one">%d dette</item>
         <item quantity="many">%d dettes</item>
@@ -158,5 +163,10 @@
         <item quantity="one">%d dette en retard</item>
         <item quantity="many">%d dettes en retard</item>
         <item quantity="other">%d dettes en retard</item>
+    </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d personne</item>
+        <item quantity="many">%d personnes</item>
+        <item quantity="other">%d personnes</item>
     </plurals>
 </resources>

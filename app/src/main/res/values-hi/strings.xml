@@ -124,7 +124,7 @@
     <string name="people">लोग</string>
     <string name="add_another_person">एक और व्यक्ति जोड़ें</string>
     <string name="add_person">व्यक्ति जोड़ें</string>
-    <string name="people_hint">नाम लिखकर + दबाएँ या संपर्कों से चुनें। कई लोग जोड़ सकते हैं।</string>
+    <string name="people_hint">बस नाम लिखें, संपर्क वैकल्पिक हैं। और लोग जोड़ने के लिए + दबाएँ।</string>
     <string name="items">मदें</string>
     <string name="debt_title_hint_short">जैसे पिज़्ज़ा</string>
     <string name="amount_per_month_short">प्रति माह</string>
@@ -149,6 +149,11 @@
     <string name="check_updates_desc">दिन में एक बार अपने-आप जाँचा जाता है</string>
     <string name="checking">जाँच हो रही है…</string>
     <string name="up_to_date">आपके पास नवीनतम संस्करण है</string>
+    <string name="who_i_owe">मुझे किसे देना है?</string>
+    <string name="who_owes_me">किससे मुझे लेना है?</string>
+    <string name="person_name">नाम</string>
+    <string name="need_person">सहेजने के लिए नाम दर्ज करें</string>
+    <string name="need_items">हर मद के लिए विवरण और राशि चाहिए</string>
     <plurals name="debts_count">
         <item quantity="one">%d कर्ज़</item>
         <item quantity="other">%d कर्ज़</item>
@@ -156,5 +161,9 @@
     <plurals name="overdue_count">
         <item quantity="one">%d कर्ज़ की तिथि निकल गई</item>
         <item quantity="other">%d कर्ज़ों की तिथि निकल गई</item>
+    </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d व्यक्ति</item>
+        <item quantity="other">%d लोग</item>
     </plurals>
 </resources>

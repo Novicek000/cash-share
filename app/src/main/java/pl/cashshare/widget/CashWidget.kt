@@ -48,6 +48,8 @@ import androidx.glance.text.TextStyle
 import pl.cashshare.MainActivity
 import pl.cashshare.R
 import pl.cashshare.data.Direction
+import pl.cashshare.data.Entry
+import pl.cashshare.data.entries
 import pl.cashshare.data.Money
 import pl.cashshare.data.PersonWithDebts
 import pl.cashshare.data.formatJoined
@@ -96,12 +98,14 @@ private fun WidgetContent(people: List<PersonWithDebts>, defaultCurrency: String
     val direction = prefs[DIRECTION_KEY] ?: Direction.OWED_TO_ME
     val size = LocalSize.current
 
-    val rows = people.mapNotNull { p ->
-        val debts = p.debts.filter { it.debt.direction == direction }
-        val byCur = debts.remainingByCurrency()
-        if (byCur.isEmpty()) null
-        else WidgetRow(p.person.name, byCur.formatJoined(defaultCurrency), debts.overallProgress(), byCur.values.sum())
-    }.sortedByDescending { it.sortKey }
+    val rows = people.entries(direction).map { e ->
+        val byCur = e.debts.remainingByCurrency()
+        val name = when (e) {
+            is Entry.PersonEntry -> e.person.name
+            is Entry.GroupEntry -> e.title + " (" + e.members.size + ")"
+        }
+        WidgetRow(name, byCur.formatJoined(defaultCurrency), e.debts.overallProgress(), byCur.values.sum())
+    }
     val totals = people.flatMap { p -> p.debts.filter { it.debt.direction == direction } }.remainingByCurrency()
     val totalText = totals.formatJoined(defaultCurrency)
     val label = context.getString(if (direction == Direction.I_OWE) R.string.widget_i_owe else R.string.widget_owed_to_me)

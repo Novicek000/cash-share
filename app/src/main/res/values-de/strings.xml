@@ -124,7 +124,7 @@
     <string name="people">Personen</string>
     <string name="add_another_person">Weitere Person hinzufügen</string>
     <string name="add_person">Person hinzufügen</string>
-    <string name="people_hint">Namen eingeben und + tippen oder aus Kontakten wählen. Mehrere Personen möglich.</string>
+    <string name="people_hint">Einfach Namen eingeben, Kontakte sind optional. Mit + weitere Personen hinzufügen.</string>
     <string name="items">Posten</string>
     <string name="debt_title_hint_short">z. B. Pizza</string>
     <string name="amount_per_month_short">Pro Monat</string>
@@ -149,6 +149,11 @@
     <string name="check_updates_desc">Wird einmal täglich automatisch geprüft</string>
     <string name="checking">Wird geprüft…</string>
     <string name="up_to_date">Du hast die neueste Version</string>
+    <string name="who_i_owe">Wem schulde ich etwas?</string>
+    <string name="who_owes_me">Wer schuldet mir etwas?</string>
+    <string name="person_name">Name</string>
+    <string name="need_person">Gib einen Namen ein, um zu speichern</string>
+    <string name="need_items">Jeder Posten braucht Beschreibung und Betrag</string>
     <plurals name="debts_count">
         <item quantity="one">%d Schuld</item>
         <item quantity="other">%d Schulden</item>
@@ -156,5 +161,9 @@
     <plurals name="overdue_count">
         <item quantity="one">%d Schuld ist überfällig</item>
         <item quantity="other">%d Schulden sind überfällig</item>
+    </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d Person</item>
+        <item quantity="other">%d Personen</item>
     </plurals>
 </resources>

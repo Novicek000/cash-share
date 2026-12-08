@@ -126,7 +126,7 @@
     <string name="people">People</string>
     <string name="add_another_person">Add another person</string>
     <string name="add_person">Add person</string>
-    <string name="people_hint">Type a name and tap +, or pick from contacts. You can add several people.</string>
+    <string name="people_hint">Just type a name, contacts are optional. Tap + to add more people.</string>
     <string name="items">Items</string>
     <string name="debt_title_hint_short">e.g. Pizza</string>
     <string name="amount_per_month_short">Per month</string>
@@ -151,6 +151,11 @@
     <string name="check_updates_desc">Checked automatically once a day</string>
     <string name="checking">Checking…</string>
     <string name="up_to_date">You have the latest version</string>
+    <string name="who_i_owe">Who do I owe?</string>
+    <string name="who_owes_me">Who owes me?</string>
+    <string name="person_name">Name</string>
+    <string name="need_person">Enter a person\'s name to save</string>
+    <string name="need_items">Each item needs a description and an amount</string>
     <plurals name="debts_count">
         <item quantity="one">%d debt</item>
         <item quantity="other">%d debts</item>
@@ -158,5 +163,9 @@
     <plurals name="overdue_count">
         <item quantity="one">%d debt is overdue</item>
         <item quantity="other">%d debts are overdue</item>
+    </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
     </plurals>
 </resources>
