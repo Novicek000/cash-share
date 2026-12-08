@@ -11,8 +11,16 @@
 - **Repayments**: tap a debt, enter how much was paid back (with date and note). Quick "everything" and "half" buttons.
 - **Progress bars**: wavy Material 3 Expressive progress indicators show what has been repaid vs. the total.
 - **Repayment history with undo**: every repayment is listed and can be undone.
+- **Swipe to edit or delete**: swipe an entry on the main screen to the left. Deleting asks for confirmation and offers "Restore last deleted" for 10 seconds.
+- **Edit everything**: one-off, monthly and shared debts, including adding or removing people from a shared debt.
+- **Forgive the rest**: close a debt without entering a fake repayment (shown in the history and can be undone).
+- **Search and sort**: find people, titles and notes; sort by amount, name, nearest due date or newest.
+- **Receipt photos**: attach a photo (camera or gallery) to any debt. Photos stay in the app's private storage.
+- **Statistics**: monthly bar chart of how much was lent/borrowed and paid back over the last 6 or 12 months.
+- **App lock**: optional lock with your fingerprint, face or the phone's PIN/pattern.
+- **Launcher shortcuts**: long-press the app icon to add "Owes me" or "I owe" debts directly.
 - **Monthly debts**: for shared subscriptions and other recurring costs. The amount is added automatically every month; the subscription can be ended or resumed.
-- **Due dates and reminders**: notifications one day before and on the due date, and when a new monthly instalment is added.
+- **Due dates and reminders**: notifications one day before and on the due date, and when a new monthly instalment is added. The reminder time is configurable.
 - **Phone contacts**: pick a person from your contacts. Their name, number and photo are imported.
 - **Quick reminders**: send a ready-made reminder message by SMS or any messenger (Messenger, WhatsApp, Telegram…).
 - **Summary**: net balance per currency (owed to you minus what you owe) and upcoming due dates.
@@ -27,7 +35,8 @@
 - **Backup**: export everything to a JSON file and restore it later.
 - **Automatic updates**: once a day the app checks this repository's latest release; when a newer version exists it downloads the APK and opens the installer.
 - **Weekly cache cleanup**: the app clears its cache once a week.
-- **Material You**: dynamic colors from your wallpaper (Android 12+), dark mode, expressive motion and shapes.
+- **Material You**: dynamic colors from your wallpaper (Android 12+), light/dark/system theme, springy expressive animations and shapes.
+- **Tested**: every build runs unit tests and an end-to-end UI test on an Android emulator before a release is published.
 - **Languages**: English, Polish, German, Spanish, French, Italian, Portuguese, Ukrainian, Turkish, Czech, Chinese (Simplified), Japanese and Hindi. On Android 13+ the language can be changed per app in system settings.
 
 ## Requirements
@@ -87,7 +96,7 @@ app/src/main/java/pl/cashshare/
 
 - Amounts are stored as integers in 1/100 units to avoid rounding errors.
 - For a **monthly debt**, the total is `amount × number of months since the first instalment` (including the current month). It stays active until you end the subscription and everything is paid.
-- A debt is **paid off** (archived) when the remaining amount reaches zero.
+- A debt is **paid off** (archived) when the remaining amount reaches zero (repayments plus any forgiven amount).
 
 ## Privacy
 
