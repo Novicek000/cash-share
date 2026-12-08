@@ -115,7 +115,7 @@ class AppFlowTest {
         rule.waitUntilAtLeastOneExists(hasText("Dark"), timeout)
         rule.onNodeWithText("Dark").performClick()
         rule.onNodeWithText("System").performClick()
-        rule.waitUntilAtLeastOneExists(hasText("App lock"), timeout)
+        rule.waitUntilAtLeastOneExists(hasText("Theme"), timeout)
     }
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.assertExistsCompat() = assertExists()
