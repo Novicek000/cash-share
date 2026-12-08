@@ -39,6 +39,22 @@ jobs:
             --title "Cash Share ${VERSION}" \
             --generate-notes \
             --latest
+      - name: Publish release for a new app version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          if gh release view "v${VERSION}" > /dev/null 2>&1; then
+            echo "Release v${VERSION} already exists"
+          else
+            cp CashShare-debug.apk "CashShare-${VERSION}.apk"
+            gh release create "v${VERSION}" "CashShare-${VERSION}.apk" \
+              --target "${GITHUB_SHA}" \
+              --title "Cash Share ${VERSION}" \
+              --generate-notes \
+              --latest
+          fi
       - name: Publish "latest build" pre-release
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         env:

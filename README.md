@@ -34,7 +34,7 @@
 
 Download the APK from the [latest release](https://github.com/Novicek000/cash-share/releases/latest) and install it on your phone (allow installing from unknown sources when asked).
 
-Every push to `main` also publishes a fresh test build as the [`latest-build`](https://github.com/Novicek000/cash-share/releases/tag/latest-build) pre-release. Pushing a `v*` tag (e.g. `v1.0.1`) builds and publishes a new versioned release.
+Every push to `main` also publishes a fresh test build as the [`latest-build`](https://github.com/Novicek000/cash-share/releases/tag/latest-build) pre-release. When `versionName` in `app/build.gradle.kts` changes and reaches `main`, a new versioned release (e.g. `v1.0.1`) is published automatically.
 
 ## Building locally
 
