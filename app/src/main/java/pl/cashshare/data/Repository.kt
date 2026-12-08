@@ -49,6 +49,31 @@ class Repository(private val context: Context, private val db: AppDatabase, val 
     suspend fun addRepayment(repayment: Repayment): Long =
         dao.insertRepayment(repayment).also { refreshWidgets() }
 
+    /**
+     * Records one transfer of [amount] (in [currency]) against several debts of a person,
+     * paying the oldest / earliest-due debts first. Returns the created repayments.
+     */
+    suspend fun payTowards(debts: List<DebtWithRepayments>, currency: String, amount: Long, date: Long, note: String): List<Repayment> {
+        var left = amount
+        val created = mutableListOf<Repayment>()
+        val ordered = debts.filter { it.debt.currency == currency && it.remaining > 0 }
+            .sortedWith(compareBy<DebtWithRepayments>({ it.debt.dueDate ?: Long.MAX_VALUE }, { it.debt.createdAt }))
+        for ((i, d) in ordered.withIndex()) {
+            if (left <= 0) break
+            val part = if (i == ordered.lastIndex) left else minOf(left, d.remaining)
+            val r = Repayment(debtId = d.debt.id, amountMinor = part, date = date, note = note)
+            created += r.copy(id = dao.insertRepayment(r))
+            left -= part
+        }
+        refreshWidgets()
+        return created
+    }
+
+    suspend fun deleteRepayments(items: List<Repayment>) {
+        items.forEach { dao.deleteRepayment(it) }
+        refreshWidgets()
+    }
+
     suspend fun deleteRepayment(repayment: Repayment) {
         dao.deleteRepayment(repayment)
         refreshWidgets()

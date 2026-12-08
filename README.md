@@ -6,6 +6,8 @@
 
 - **Two directions**: "I owe" and "Owed to me", switchable on the main screen.
 - **People with multiple debts**: each person can have any number of separate debts (pizza, tickets, a loan…).
+- **Several people and items at once**: add one or more people and several "what for + amount" items in one go. The form sums everything up automatically, and can give each person the full amount or split it equally.
+- **Quick transfer**: tap a person on the main screen, type how much you sent (or received) and confirm. The amount pays off that person's earliest debts first.
 - **Repayments**: tap a debt, enter how much was paid back (with date and note). Quick "everything" and "half" buttons.
 - **Progress bars**: wavy Material 3 Expressive progress indicators show what has been repaid vs. the total.
 - **Repayment history with undo**: every repayment is listed and can be undone.
@@ -23,6 +25,7 @@
   - large: a full list with progress bars.
   - Tap the header to switch between "I owe" and "Owed to me".
 - **Backup**: export everything to a JSON file and restore it later.
+- **Automatic update check**: once a day the app checks this repository's latest release and offers to download a newer APK.
 - **Material You**: dynamic colors from your wallpaper (Android 12+), dark mode, expressive motion and shapes.
 - **Languages**: English, Polish, German, Spanish, French, Italian, Portuguese, Ukrainian, Turkish, Czech, Chinese (Simplified), Japanese and Hindi. On Android 13+ the language can be changed per app in system settings.
 
@@ -76,4 +79,4 @@ app/src/main/java/pl/cashshare/
 
 ## Privacy
 
-Cash Share does not use the internet. All data stays in the app's local database unless you export it yourself.
+All your data stays in the app's local database unless you export it yourself. The only network request is the daily update check, which reads the public list of releases of this repository on GitHub and sends no personal data.

@@ -20,6 +20,8 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material.icons.outlined.SystemUpdate
+import pl.cashshare.util.Updates
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
@@ -164,6 +166,38 @@ fun SettingsScreen() {
                 )
             }
             item { SectionTitle(stringResource(R.string.settings_about)) }
+            item {
+                val update by Updates.available.collectAsStateWithLifecycle()
+                var checking by remember { mutableStateOf(false) }
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.check_updates)) },
+                    supportingContent = {
+                        Text(
+                            when {
+                                checking -> stringResource(R.string.checking)
+                                update != null -> stringResource(R.string.update_available_title, update!!.version)
+                                else -> stringResource(R.string.check_updates_desc)
+                            },
+                        )
+                    },
+                    leadingContent = { Icon(Icons.Outlined.SystemUpdate, null) },
+                    modifier = Modifier.clickable {
+                        val u = update
+                        if (u != null) {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.apkUrl))) }
+                        } else if (!checking) {
+                            checking = true
+                            scope.launch {
+                                val found = Updates.check(context, force = true)
+                                checking = false
+                                if (found == null) {
+                                    Toast.makeText(context, R.string.up_to_date, Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    },
+                )
+            }
             item {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.app_name)) },
