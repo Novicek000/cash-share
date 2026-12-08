@@ -30,6 +30,23 @@ object Notifications {
         Build.VERSION.SDK_INT < 33 ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
+    fun showUpdate(context: Context, info: pl.cashshare.util.UpdateInfo) {
+        if (!canNotify(context)) return
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(info.apkUrl))
+        val pi = PendingIntent.getActivity(context, 999_001, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.update_available_title, info.version))
+            .setContentText(context.getString(R.string.update_available_text))
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(999_001, notification)
+        } catch (_: SecurityException) {
+        }
+    }
+
     fun show(context: Context, id: Int, title: String, text: String, debtId: Long) {
         if (!canNotify(context)) return
         val intent = Intent(context, MainActivity::class.java).apply {

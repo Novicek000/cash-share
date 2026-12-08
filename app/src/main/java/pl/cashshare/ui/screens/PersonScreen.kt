@@ -20,6 +20,9 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Payments
+import pl.cashshare.data.toEpochMillis
+import pl.cashshare.ui.components.QuickPayDialog
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material3.AlertDialog
@@ -85,6 +88,7 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
     var menu by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var rename by remember { mutableStateOf(false) }
+    var payDir by remember { mutableStateOf<Int?>(null) }
 
     val p = data
     Scaffold(
@@ -156,8 +160,27 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                             MoneyColors.positive(),
                         )
                     }
-                    if (owedMe.isNotEmpty()) {
+                    if (iOwe.isNotEmpty() || owedMe.isNotEmpty()) {
                         Spacer(Modifier.height(16.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (iOwe.isNotEmpty()) {
+                                Button(onClick = { payDir = Direction.I_OWE }) {
+                                    Icon(Icons.Default.Payments, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.i_paid))
+                                }
+                            }
+                            if (owedMe.isNotEmpty()) {
+                                Button(onClick = { payDir = Direction.OWED_TO_ME }) {
+                                    Icon(Icons.Default.Payments, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.i_received))
+                                }
+                            }
+                        }
+                    }
+                    if (owedMe.isNotEmpty()) {
+                        Spacer(Modifier.height(8.dp))
                         val text = Remind.message(context, p.person.name, owedMe)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             val phone = p.person.phone
@@ -190,6 +213,24 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                 items(settled, key = { it.debt.id }) { DebtCard(it, onClick = { onOpenDebt(it.debt.id) }) }
             }
         }
+    }
+
+    val dir = payDir
+    if (dir != null && p != null) {
+        QuickPayDialog(
+            personName = p.person.name,
+            direction = dir,
+            debts = p.debts,
+            defaultCurrency = settings.currency,
+            onDismiss = { payDir = null },
+            onDetails = null,
+            onConfirm = { currency, amount, date, note ->
+                payDir = null
+                scope.launch {
+                    repo.payTowards(p.debts.filter { it.debt.direction == dir }, currency, amount, date.toEpochMillis(), note)
+                }
+            },
+        )
     }
 
     if (confirmDelete && p != null) {

@@ -78,6 +78,11 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
     val route = backStack?.destination?.route
     val start = androidx.compose.runtime.remember { if (settings.onboarded) Routes.HOME else Routes.ONBOARDING }
 
+    LaunchedEffect(Unit) {
+        pl.cashshare.util.Updates.load(context)
+        pl.cashshare.util.Updates.check(context)
+    }
+
     LaunchedEffect(openDebtId, settings.onboarded) {
         if (openDebtId > 0 && settings.onboarded) {
             nav.navigate(Routes.debt(openDebtId))
@@ -86,6 +91,7 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
     }
 
     androidx.compose.material3.Scaffold(
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (route in topLevel.map { it.route }) {
                 NavigationBar {

@@ -38,6 +38,25 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material3.FilledTonalButton
+import pl.cashshare.util.UpdateInfo
+import pl.cashshare.util.Updates
+import pl.cashshare.data.Money
+import pl.cashshare.data.remaining
+import pl.cashshare.data.toEpochMillis
+import pl.cashshare.ui.components.Confetti
+import pl.cashshare.ui.components.QuickPayDialog
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,6 +88,12 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onAddDebt: (Int) -> Unit, onOpenArc
     val people by repo.peopleWithDebts.collectAsStateWithLifecycle(initialValue = emptyList())
     val settings by repo.settings.state.collectAsStateWithLifecycle()
     var direction by rememberSaveable { mutableIntStateOf(Direction.I_OWE) }
+    var payFor by remember { mutableStateOf<Long?>(null) }
+    var confetti by remember { mutableIntStateOf(0) }
+    val snackbar = remember { SnackbarHostState() }
+    val update by Updates.available.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     val rows = people.mapNotNull { p ->
@@ -77,8 +102,10 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onAddDebt: (Int) -> Unit, onOpenArc
     }.sortedByDescending { (_, d) -> d.remainingByCurrency().values.sum() }
     val total = people.flatMap { p -> p.debts.filter { it.debt.direction == direction } }.remainingByCurrency()
 
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             LargeTopAppBar(
                 title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold) },
@@ -108,6 +135,9 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onAddDebt: (Int) -> Unit, onOpenArc
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
+            update?.let { info ->
+                item { UpdateBanner(info) }
+            }
             item {
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     SegmentedButton(
@@ -162,9 +192,42 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onAddDebt: (Int) -> Unit, onOpenArc
                 }
             }
             items(rows, key = { it.first.person.id }) { (p, debts) ->
-                PersonCard(p, debts, settings.currency, direction, onClick = { onOpenPerson(p.person.id) })
+                PersonCard(
+                    p, debts, settings.currency, direction,
+                    onClick = { payFor = p.person.id },
+                    onDetails = { onOpenPerson(p.person.id) },
+                )
             }
         }
+    }
+    Confetti(confetti)
+    }
+
+    val payPerson = people.firstOrNull { it.person.id == payFor }
+    if (payPerson != null) {
+        QuickPayDialog(
+            personName = payPerson.person.name,
+            direction = direction,
+            debts = payPerson.debts,
+            defaultCurrency = settings.currency,
+            onDismiss = { payFor = null },
+            onDetails = { payFor = null; onOpenPerson(payPerson.person.id) },
+            onConfirm = { currency, amount, date, note ->
+                payFor = null
+                val open = payPerson.debts.filter { it.debt.direction == direction }
+                val before = open.filter { it.debt.currency == currency }.sumOf { it.remaining }
+                scope.launch {
+                    val created = repo.payTowards(open, currency, amount, date.toEpochMillis(), note)
+                    if (amount >= before) confetti++
+                    val res = snackbar.showSnackbar(
+                        message = context.getString(R.string.repayment_added, Money.format(amount, currency)),
+                        actionLabel = context.getString(R.string.undo),
+                        duration = SnackbarDuration.Short,
+                    )
+                    if (res == SnackbarResult.ActionPerformed) repo.deleteRepayments(created)
+                }
+            },
+        )
     }
 }
 
@@ -175,6 +238,7 @@ private fun PersonCard(
     defaultCurrency: String,
     direction: Int,
     onClick: () -> Unit,
+    onDetails: () -> Unit,
 ) {
     val amountColor = if (direction == Direction.I_OWE) MoneyColors.negative() else MoneyColors.positive()
     ElevatedCard(onClick = onClick, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
@@ -211,9 +275,37 @@ private fun PersonCard(
                     fontWeight = FontWeight.Bold,
                     color = amountColor,
                 )
+                IconButton(onClick = onDetails) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.show_details))
+                }
             }
             Spacer(Modifier.height(12.dp))
             DebtProgress(debts.overallProgress())
+        }
+    }
+}
+
+@Composable
+fun UpdateBanner(info: UpdateInfo) {
+    val context = LocalContext.current
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.SystemUpdate, null)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.update_available_title, info.version), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.update_available_text), style = MaterialTheme.typography.bodySmall)
+            }
+            Spacer(Modifier.width(8.dp))
+            FilledTonalButton(onClick = {
+                runCatching {
+                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(info.apkUrl)))
+                }
+            }) { Text(stringResource(R.string.download)) }
         }
     }
 }

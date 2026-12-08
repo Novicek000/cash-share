@@ -72,7 +72,7 @@ class CashWidget : GlanceAppWidget() {
         }
     }
 
-    override val sizeMode: SizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM, LARGE))
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
 
@@ -110,7 +110,7 @@ private fun WidgetContent(people: List<PersonWithDebts>, defaultCurrency: String
         modifier = GlanceModifier.fillMaxSize()
             .background(GlanceTheme.colors.widgetBackground)
             .cornerRadius(24.dp)
-            .padding(12.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp)
             .clickable(actionStartActivity<MainActivity>()),
     ) {
         Row(
@@ -123,28 +123,29 @@ private fun WidgetContent(people: List<PersonWithDebts>, defaultCurrency: String
                 maxLines = 1,
             )
         }
+        val compact = size.height < 90.dp
         Text(
             text = totalText,
             style = TextStyle(
                 color = GlanceTheme.colors.onSurface,
-                fontSize = if (size.width < CashWidget.MEDIUM.width) 18.sp else 24.sp,
+                fontSize = if (compact || size.width < 160.dp) 18.sp else 24.sp,
                 fontWeight = FontWeight.Bold,
             ),
-            maxLines = 2,
+            maxLines = if (compact) 1 else 2,
         )
-        if (size.height >= CashWidget.MEDIUM.height && size.width >= CashWidget.MEDIUM.width) {
-            Spacer(GlanceModifier.height(8.dp))
+        if (!compact) {
+            Spacer(GlanceModifier.height(6.dp))
             if (rows.isEmpty()) {
                 Text(
                     text = context.getString(R.string.widget_empty),
                     style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp),
                 )
             } else {
-                val large = size.height >= CashWidget.LARGE.height
-                val visible = if (large) rows else rows.take(3)
-                LazyColumn(modifier = GlanceModifier.fillMaxWidth()) {
-                    items(visible) { row ->
-                        Column(modifier = GlanceModifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                // Show progress bars when there is room for at least ~2 rows with bars.
+                val bars = size.width >= 160.dp && size.height >= 150.dp
+                LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                    items(rows) { row ->
+                        Column(modifier = GlanceModifier.fillMaxWidth().padding(vertical = 3.dp)) {
                             Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = row.name,
@@ -159,11 +160,11 @@ private fun WidgetContent(people: List<PersonWithDebts>, defaultCurrency: String
                                     maxLines = 1,
                                 )
                             }
-                            if (large) {
-                                Spacer(GlanceModifier.height(4.dp))
+                            if (bars) {
+                                Spacer(GlanceModifier.height(3.dp))
                                 LinearProgressIndicator(
                                     progress = row.progress,
-                                    modifier = GlanceModifier.fillMaxWidth().height(6.dp),
+                                    modifier = GlanceModifier.fillMaxWidth().height(5.dp),
                                     color = GlanceTheme.colors.primary,
                                     backgroundColor = GlanceTheme.colors.secondaryContainer,
                                 )

@@ -16,6 +16,7 @@ import pl.cashshare.data.toDwr
 import pl.cashshare.data.toLocalDate
 import pl.cashshare.data.today
 import pl.cashshare.repository
+import pl.cashshare.util.Updates
 import java.time.Duration
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
@@ -25,6 +26,11 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val ctx = applicationContext
         val repo = ctx.repository
         repo.refreshWidgets()
+        Updates.check(ctx)?.let { info ->
+            if (Updates.shouldNotify(ctx, info.version)) {
+                Notifications.showUpdate(ctx, info)
+            }
+        }
         if (!repo.settings.current.remindersEnabled) return Result.success()
         val now = today()
         val tomorrow = now.plusDays(1)

@@ -1,6 +1,21 @@
 package pl.cashshare.ui.screens
 
 import android.app.Activity
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.RemoveCircleOutline
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import android.content.Intent
 import android.provider.ContactsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -47,7 +62,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -78,6 +92,30 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
+/** A person chosen in the form: existing ([id] != 0) or new (created on save). */
+@Serializable
+data class PickedPerson(val id: Long, val name: String, val phone: String? = null, val avatarPath: String? = null)
+
+@Serializable
+data class LineItem(val title: String = "", val amount: String = "")
+
+private val pickedSaver = Saver<List<PickedPerson>, String>(
+    save = { Json.encodeToString(ListSerializer(PickedPerson.serializer()), it) },
+    restore = { Json.decodeFromString(ListSerializer(PickedPerson.serializer()), it) },
+)
+private val itemsSaver = Saver<List<LineItem>, String>(
+    save = { Json.encodeToString(ListSerializer(LineItem.serializer()), it) },
+    restore = { Json.decodeFromString(ListSerializer(LineItem.serializer()), it) },
+)
+
+/** Splits [total] into [n] parts that add up exactly (the first parts get the extra cents). */
+fun splitEvenly(total: Long, n: Int): List<Long> {
+    if (n <= 0) return emptyList()
+    val base = total / n
+    val extra = (total % n).toInt()
+    return List(n) { i -> base + if (i < extra) 1 else 0 }
+}
+
 @Composable
 fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -86,16 +124,15 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
     val people by repo.people.collectAsStateWithLifecycle(initialValue = emptyList())
     val settings = repo.settings.current
     val fmt = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
+    val editing = debtId != 0L
 
-    var loaded by rememberSaveable { mutableStateOf(debtId == 0L) }
+    var loaded by rememberSaveable { mutableStateOf(!editing) }
     var existing by remember { mutableStateOf<Debt?>(null) }
-    var personId by rememberSaveable { mutableLongStateOf(initialPersonId) }
-    var personName by rememberSaveable { mutableStateOf("") }
-    var personPhone by rememberSaveable { mutableStateOf<String?>(null) }
-    var personAvatar by rememberSaveable { mutableStateOf<String?>(null) }
+    var picked by rememberSaveable(stateSaver = pickedSaver) { mutableStateOf(emptyList<PickedPerson>()) }
+    var personQuery by rememberSaveable { mutableStateOf("") }
     var direction by rememberSaveable { mutableIntStateOf(if (initialDirection >= 0) initialDirection else Direction.I_OWE) }
-    var title by rememberSaveable { mutableStateOf("") }
-    var amountText by rememberSaveable { mutableStateOf("") }
+    var items by rememberSaveable(stateSaver = itemsSaver) { mutableStateOf(listOf(LineItem())) }
+    var splitEqually by rememberSaveable { mutableStateOf(false) }
     var currency by rememberSaveable { mutableStateOf(settings.currency) }
     var monthly by rememberSaveable { mutableStateOf(false) }
     var startDate by rememberSaveable { mutableStateOf(LocalDate.now().toEpochDay()) }
@@ -108,14 +145,14 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
     var peopleMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(debtId) {
-        if (debtId != 0L && existing == null) {
+        if (editing && existing == null) {
             val d = repo.debtOnce(debtId) ?: return@LaunchedEffect
             existing = d
             if (!loaded) {
-                personId = d.personId
+                val p = repo.personOnce(d.personId)
+                picked = listOf(PickedPerson(d.personId, p?.name.orEmpty(), p?.phone, p?.avatarPath))
                 direction = d.direction
-                title = d.title
-                amountText = Money.toInput(d.amountMinor)
+                items = listOf(LineItem(d.title, Money.toInput(d.amountMinor)))
                 currency = d.currency
                 monthly = d.monthly
                 startDate = d.startDate.toLocalDate().toEpochDay()
@@ -125,8 +162,16 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
             }
         }
     }
-    LaunchedEffect(personId, people) {
-        if (personId != 0L) people.firstOrNull { it.id == personId }?.let { personName = it.name }
+    LaunchedEffect(initialPersonId) {
+        if (!editing && initialPersonId != 0L && picked.isEmpty()) {
+            repo.personOnce(initialPersonId)?.let { picked = listOf(PickedPerson(it.id, it.name, it.phone, it.avatarPath)) }
+        }
+    }
+
+    fun addPicked(p: PickedPerson) {
+        if (picked.none { (p.id != 0L && it.id == p.id) || it.name.equals(p.name, ignoreCase = true) }) picked = picked + p
+        personQuery = ""
+        peopleMenu = false
     }
 
     val contactPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
@@ -135,27 +180,28 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
             scope.launch {
                 Contacts.read(context, uri)?.let { c ->
                     val match = people.firstOrNull { it.name.equals(c.name, ignoreCase = true) }
-                    if (match != null) {
-                        personId = match.id
-                        personName = match.name
-                    } else {
-                        personId = 0L
-                        personName = c.name
-                        personPhone = c.phone
-                        personAvatar = c.avatarPath
-                    }
+                    addPicked(
+                        if (match != null) PickedPerson(match.id, match.name, match.phone, match.avatarPath)
+                        else PickedPerson(0L, c.name, c.phone, c.avatarPath),
+                    )
                 }
             }
         }
     }
 
-    val amount = Money.parse(amountText)
-    val valid = personName.isNotBlank() && title.isNotBlank() && amount != null && amount > 0
+    val parsed = items.map { Money.parse(it.amount) }
+    val itemsValid = items.isNotEmpty() && items.indices.all { i ->
+        items[i].title.isNotBlank() && (parsed[i] ?: 0L) > 0
+    }
+    val total = parsed.sumOf { it ?: 0L }
+    val peopleCount = picked.size
+    val valid = peopleCount > 0 && itemsValid
+    val multi = peopleCount > 1 && !editing
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (debtId == 0L) R.string.new_debt else R.string.edit_debt)) },
+                title = { Text(stringResource(if (!editing) R.string.new_debt else R.string.edit_debt)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.Close, stringResource(R.string.cancel)) } },
             )
         },
@@ -180,43 +226,62 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                 ) { Text(stringResource(R.string.tab_owed_to_me)) }
             }
 
-            // Person
-            if (initialPersonId != 0L || (debtId != 0L && personId != 0L)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val p = people.firstOrNull { it.id == personId }
-                    Avatar(personName, p?.avatarPath, size = 40.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Text(personName, style = MaterialTheme.typography.titleMedium)
+            // People
+            Text(stringResource(R.string.people), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            if (picked.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    picked.forEach { p ->
+                        InputChip(
+                            selected = true,
+                            onClick = { if (!editing) picked = picked - p },
+                            label = { Text(p.name) },
+                            avatar = { Avatar(p.name, p.avatarPath, size = 24.dp) },
+                            trailingIcon = if (!editing) { { Icon(Icons.Default.Close, stringResource(R.string.clear)) } } else null,
+                        )
+                    }
                 }
-            } else {
-                val suggestions = people.filter { personName.isBlank() || it.name.contains(personName, ignoreCase = true) }
+            }
+            if (!editing) {
+                val suggestions = people.filter { p ->
+                    picked.none { it.id == p.id } && (personQuery.isBlank() || p.name.contains(personQuery, ignoreCase = true))
+                }
                 ExposedDropdownMenuBox(expanded = peopleMenu && suggestions.isNotEmpty(), onExpandedChange = { peopleMenu = it }) {
                     OutlinedTextField(
-                        value = personName,
+                        value = personQuery,
                         onValueChange = {
-                            personName = it
-                            personId = 0L
-                            personPhone = null
-                            personAvatar = null
+                            personQuery = it
                             peopleMenu = true
                         },
-                        label = { Text(stringResource(R.string.person)) },
+                        label = { Text(stringResource(if (picked.isEmpty()) R.string.person else R.string.add_another_person)) },
                         singleLine = true,
-                        leadingIcon = if (personAvatar != null || personId != 0L) {
-                            {
-                                val p = people.firstOrNull { it.id == personId }
-                                Avatar(personName, personAvatar ?: p?.avatarPath, size = 28.dp)
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = {
+                            if (personQuery.isNotBlank()) {
+                                val match = people.firstOrNull { it.name.equals(personQuery.trim(), ignoreCase = true) }
+                                addPicked(
+                                    if (match != null) PickedPerson(match.id, match.name, match.phone, match.avatarPath)
+                                    else PickedPerson(0L, personQuery.trim()),
+                                )
                             }
-                        } else null,
+                        }),
                         trailingIcon = {
-                            IconButton(onClick = {
-                                val intent = Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
-                                runCatching { contactPicker.launch(intent) }
-                            }) { Icon(Icons.Default.Contacts, stringResource(R.string.pick_contact)) }
+                            Row {
+                                if (personQuery.isNotBlank()) {
+                                    IconButton(onClick = {
+                                        val match = people.firstOrNull { it.name.equals(personQuery.trim(), ignoreCase = true) }
+                                        addPicked(
+                                            if (match != null) PickedPerson(match.id, match.name, match.phone, match.avatarPath)
+                                            else PickedPerson(0L, personQuery.trim()),
+                                        )
+                                    }) { Icon(Icons.Default.PersonAdd, stringResource(R.string.add_person)) }
+                                }
+                                IconButton(onClick = {
+                                    val intent = Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
+                                    runCatching { contactPicker.launch(intent) }
+                                }) { Icon(Icons.Default.Contacts, stringResource(R.string.pick_contact)) }
+                            }
                         },
-                        supportingText = {
-                            if (personName.isNotBlank() && personId == 0L) Text(stringResource(R.string.new_person_hint))
-                        },
+                        supportingText = { Text(stringResource(R.string.people_hint)) },
                         modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
                     )
                     ExposedDropdownMenu(
@@ -227,43 +292,103 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                             DropdownMenuItem(
                                 text = { Text(p.name) },
                                 leadingIcon = { Avatar(p.name, p.avatarPath, size = 28.dp) },
-                                onClick = {
-                                    personId = p.id
-                                    personName = p.name
-                                    personAvatar = null
-                                    peopleMenu = false
-                                },
+                                onClick = { addPicked(PickedPerson(p.id, p.name, p.phone, p.avatarPath)) },
                             )
                         }
                     }
                 }
             }
 
-            OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
-                label = { Text(stringResource(R.string.debt_title)) },
-                placeholder = { Text(stringResource(R.string.debt_title_hint)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
+            // Items
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it },
-                    label = { Text(stringResource(if (monthly) R.string.amount_per_month else R.string.amount)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    isError = amountText.isNotBlank() && amount == null,
-                    singleLine = true,
+                Text(
+                    stringResource(R.string.items),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.width(8.dp))
                 InputChip(
                     selected = true,
                     onClick = { pickCurrency = true },
                     label = { Text("$currency  ${Money.symbol(currency)}") },
                 )
+            }
+            items.forEachIndexed { index, item ->
+                Row(verticalAlignment = Alignment.Top) {
+                    OutlinedTextField(
+                        value = item.title,
+                        onValueChange = { v -> items = items.toMutableList().also { it[index] = item.copy(title = v) } },
+                        label = { Text(stringResource(R.string.debt_title)) },
+                        placeholder = { Text(stringResource(R.string.debt_title_hint_short)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1.4f),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    OutlinedTextField(
+                        value = item.amount,
+                        onValueChange = { v -> items = items.toMutableList().also { it[index] = item.copy(amount = v) } },
+                        label = { Text(stringResource(if (monthly) R.string.amount_per_month_short else R.string.amount)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        isError = item.amount.isNotBlank() && parsed[index] == null,
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (items.size > 1) {
+                        IconButton(onClick = { items = items.toMutableList().also { it.removeAt(index) } }, modifier = Modifier.padding(top = 8.dp)) {
+                            Icon(Icons.Default.RemoveCircleOutline, stringResource(R.string.remove_item))
+                        }
+                    }
+                }
+            }
+            if (!editing) {
+                OutlinedButton(onClick = { items = items + LineItem() }) {
+                    Icon(Icons.Default.Add, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.add_item))
+                }
+            }
+
+            // Total
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                shape = MaterialTheme.shapes.large,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.total), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text(
+                            Money.format(total, currency),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    if (multi) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.split_equally), style = MaterialTheme.typography.bodyLarge)
+                                Text(
+                                    stringResource(if (splitEqually) R.string.split_equally_on else R.string.split_equally_off),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(checked = splitEqually, onCheckedChange = { splitEqually = it })
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        val perPerson = if (splitEqually) splitEvenly(total, peopleCount).first() else total
+                        Text(
+                            stringResource(R.string.per_person, Money.format(perPerson, currency)),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            stringResource(R.string.all_people_total, Money.format(if (splitEqually) total else total * peopleCount, currency)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
 
             ListItem(
@@ -308,37 +433,62 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                 enabled = valid,
                 onClick = {
                     scope.launch {
-                        val pid = if (personId != 0L) personId else repo.addPerson(
-                            Person(name = personName.trim(), phone = personPhone, avatarPath = personAvatar),
-                        )
-                        val base = existing ?: Debt(personId = pid, direction = direction, title = "", amountMinor = 0, currency = currency)
-                        repo.saveDebt(
-                            base.copy(
-                                personId = pid,
-                                direction = direction,
-                                title = title.trim(),
-                                amountMinor = amount ?: 0,
-                                currency = currency,
-                                monthly = monthly,
-                                startDate = if (monthly) LocalDate.ofEpochDay(startDate).toEpochMillis() else base.startDate,
-                                dueDate = if (monthly) null else dueDate?.let { LocalDate.ofEpochDay(it).toEpochMillis() },
-                                endDate = if (monthly) base.endDate else null,
-                                note = note.trim(),
-                            ),
-                        )
+                        val startMillis = LocalDate.ofEpochDay(startDate).toEpochMillis()
+                        val dueMillis = dueDate?.let { LocalDate.ofEpochDay(it).toEpochMillis() }
+                        if (editing) {
+                            val base = existing ?: return@launch
+                            repo.saveDebt(
+                                base.copy(
+                                    direction = direction,
+                                    title = items.first().title.trim(),
+                                    amountMinor = parsed.first() ?: 0,
+                                    currency = currency,
+                                    monthly = monthly,
+                                    startDate = if (monthly) startMillis else base.startDate,
+                                    dueDate = if (monthly) null else dueMillis,
+                                    endDate = if (monthly) base.endDate else null,
+                                    note = note.trim(),
+                                ),
+                            )
+                        } else {
+                            val ids = picked.map { p ->
+                                if (p.id != 0L) p.id
+                                else repo.addPerson(Person(name = p.name, phone = p.phone, avatarPath = p.avatarPath))
+                            }
+                            items.forEachIndexed { i, item ->
+                                val amt = parsed[i] ?: 0L
+                                val parts = if (multi && splitEqually) splitEvenly(amt, ids.size) else List(ids.size) { amt }
+                                ids.forEachIndexed { pi, pid ->
+                                    repo.saveDebt(
+                                        Debt(
+                                            personId = pid,
+                                            direction = direction,
+                                            title = item.title.trim(),
+                                            amountMinor = parts[pi],
+                                            currency = currency,
+                                            monthly = monthly,
+                                            startDate = if (monthly) startMillis else System.currentTimeMillis(),
+                                            dueDate = if (monthly) null else dueMillis,
+                                            note = note.trim(),
+                                        ),
+                                    )
+                                }
+                            }
+                        }
                         onBack()
                     }
                 },
-                modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+                modifier = Modifier.fillMaxWidth().height(56.dp).padding(bottom = 0.dp),
             ) { Text(stringResource(R.string.save)) }
+            Spacer(Modifier.height(24.dp))
         }
     }
 
     if (pickCurrency) {
-        val items = remember { currencyItems() }
+        val list = remember { currencyItems() }
         SearchListDialog(
             title = stringResource(R.string.currency),
-            items = items,
+            items = list,
             selected = currency,
             onDismiss = { pickCurrency = false },
             onSelect = { currency = it; pickCurrency = false },

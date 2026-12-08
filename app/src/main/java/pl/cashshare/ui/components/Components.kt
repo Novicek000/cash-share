@@ -119,6 +119,7 @@ fun DebtProgress(progress: Float, modifier: Modifier = Modifier, thick: Boolean 
     LinearWavyProgressIndicator(
         progress = { progress },
         modifier = modifier.fillMaxWidth().height(if (thick) 14.dp else 10.dp),
+        stopSize = 0.dp,
     )
 }
 
