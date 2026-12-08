@@ -82,8 +82,11 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
     val start = androidx.compose.runtime.remember { if (settings.onboarded) Routes.HOME else Routes.ONBOARDING }
 
     LaunchedEffect(Unit) {
-        pl.cashshare.util.Updates.load(context)
-        pl.cashshare.util.Updates.check(context)
+        val updates = pl.cashshare.util.Updates
+        updates.load(context)
+        val info = updates.check(context) ?: return@LaunchedEffect
+        val apk = updates.download(context, info) ?: return@LaunchedEffect
+        if (updates.shouldAutoOpen(context, info.version)) updates.install(context, apk)
     }
 
     LaunchedEffect(openDebtId, settings.onboarded) {

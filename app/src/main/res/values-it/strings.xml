@@ -143,7 +143,7 @@
     <string name="show_details">Dettagli</string>
     <string name="confirm">Conferma</string>
     <string name="update_available_title">Versione %1$s disponibile</string>
-    <string name="update_available_text">Tocca per scaricare e installare</string>
+    <string name="update_available_text">Tocca per installare l\'aggiornamento</string>
     <string name="download">Scarica</string>
     <string name="check_updates">Controlla aggiornamenti</string>
     <string name="check_updates_desc">Controllato automaticamente una volta al giorno</string>
@@ -154,6 +154,8 @@
     <string name="person_name">Nome</string>
     <string name="need_person">Inserisci un nome per salvare</string>
     <string name="need_items">Ogni voce richiede descrizione e importo</string>
+    <string name="install">Installa</string>
+    <string name="downloading">Download…</string>
     <plurals name="debts_count">
         <item quantity="one">%d debito</item>
         <item quantity="many">%d debiti</item>

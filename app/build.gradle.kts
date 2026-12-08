@@ -17,16 +17,32 @@ android {
         applicationId = "pl.cashshare"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
+    }
+
+    // Every published APK must be signed with the same key, otherwise Android refuses to update.
+    // CI provides the keystore path and password from GitHub secrets (see .github/workflows/build.yml).
+    val signingPassword = System.getenv("SIGNING_PASSWORD")?.takeIf { it.isNotBlank() }
+    val keystorePath = System.getenv("SIGNING_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+        ?: rootProject.file("signing/cashshare-release.jks").path
+    val canSign = signingPassword != null && file(keystorePath).exists()
+    signingConfigs {
+        create("release") {
+            storeFile = file(keystorePath)
+            storePassword = signingPassword
+            keyAlias = System.getenv("SIGNING_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "cashshare"
+            keyPassword = signingPassword
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the key (local builds) fall back to the debug key; CI refuses to publish such builds.
+            signingConfig = signingConfigs.getByName(if (canSign) "release" else "debug")
         }
     }
     compileOptions {

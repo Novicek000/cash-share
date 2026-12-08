@@ -143,7 +143,7 @@
     <string name="show_details">विवरण</string>
     <string name="confirm">पुष्टि करें</string>
     <string name="update_available_title">संस्करण %1$s उपलब्ध है</string>
-    <string name="update_available_text">डाउनलोड और इंस्टॉल करने के लिए टैप करें</string>
+    <string name="update_available_text">अपडेट इंस्टॉल करने के लिए टैप करें</string>
     <string name="download">डाउनलोड</string>
     <string name="check_updates">अपडेट जाँचें</string>
     <string name="check_updates_desc">दिन में एक बार अपने-आप जाँचा जाता है</string>
@@ -154,6 +154,8 @@
     <string name="person_name">नाम</string>
     <string name="need_person">सहेजने के लिए नाम दर्ज करें</string>
     <string name="need_items">हर मद के लिए विवरण और राशि चाहिए</string>
+    <string name="install">इंस्टॉल करें</string>
+    <string name="downloading">डाउनलोड हो रहा है…</string>
     <plurals name="debts_count">
         <item quantity="one">%d कर्ज़</item>
         <item quantity="other">%d कर्ज़</item>

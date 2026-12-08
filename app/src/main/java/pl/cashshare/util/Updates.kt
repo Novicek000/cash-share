@@ -1,6 +1,9 @@
 package pl.cashshare.util
 
 import android.content.Context
+import android.content.Intent
+import androidx.core.content.FileProvider
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +37,88 @@ object Updates {
     private val _available = MutableStateFlow<UpdateInfo?>(null)
     val available: StateFlow<UpdateInfo?> = _available.asStateFlow()
 
+    /** The downloaded APK of [available], once ready. */
+    private val _downloaded = MutableStateFlow<File?>(null)
+    val downloaded: StateFlow<File?> = _downloaded.asStateFlow()
+
+    private val _downloading = MutableStateFlow(false)
+    val downloading: StateFlow<Boolean> = _downloading.asStateFlow()
+
+    private const val KEY_AUTO_OPENED = "auto_opened"
+
+    private fun apkFile(context: Context, version: String) =
+        File(File(context.cacheDir, "updates"), "CashShare-$version.apk")
+
+    /** Downloads the APK of [info] into the cache (once). Returns the file or null on failure. */
+    suspend fun download(context: Context, info: UpdateInfo): File? = withContext(Dispatchers.IO) {
+        val target = apkFile(context, info.version)
+        if (target.exists() && target.length() > 0) {
+            _downloaded.value = target
+            return@withContext target
+        }
+        if (!info.apkUrl.endsWith(".apk")) return@withContext null
+        _downloading.value = true
+        try {
+            target.parentFile?.mkdirs()
+            val tmp = File(target.parentFile, target.name + ".part")
+            var url = URL(info.apkUrl)
+            var conn: HttpURLConnection
+            var redirects = 0
+            while (true) {
+                conn = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15_000
+                    readTimeout = 60_000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "CashShare-Android")
+                }
+                val code = conn.responseCode
+                if (code in 300..399 && redirects < 5) {
+                    val loc = conn.getHeaderField("Location") ?: break
+                    conn.disconnect()
+                    url = URL(url, loc)
+                    redirects++
+                    continue
+                }
+                break
+            }
+            try {
+                if (conn.responseCode != 200) return@withContext null
+                conn.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+            } finally {
+                conn.disconnect()
+            }
+            if (!tmp.renameTo(target)) return@withContext null
+            _downloaded.value = target
+            target
+        } catch (_: Exception) {
+            null
+        } finally {
+            _downloading.value = false
+        }
+    }
+
+    /** Intent that opens the system installer for [apk]. */
+    fun installIntent(context: Context, apk: File): Intent {
+        val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", apk)
+        return Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    /** Opens the installer; returns false if it could not be started. */
+    fun install(context: Context, apk: File): Boolean = runCatching {
+        context.startActivity(installIntent(context, apk))
+    }.isSuccess
+
+    /** True the first time it is called for [version] on a given day (to auto-open the installer at most daily). */
+    fun shouldAutoOpen(context: Context, version: String): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val key = version + "@" + java.time.LocalDate.now()
+        if (prefs.getString(KEY_AUTO_OPENED, null) == key) return false
+        prefs.edit().putString(KEY_AUTO_OPENED, key).apply()
+        return true
+    }
+
     /** Loads the last known result (no network). */
     fun load(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -42,6 +127,9 @@ object Updates {
         _available.value = if (v != null && isNewer(v, current)) {
             UpdateInfo(v, prefs.getString(KEY_APK, null) ?: RELEASES_PAGE, prefs.getString(KEY_PAGE, null) ?: RELEASES_PAGE)
         } else null
+        val avail = _available.value
+        val file = avail?.let { apkFile(context, it.version) }
+        _downloaded.value = file?.takeIf { it.exists() && it.length() > 0 }
     }
 
     /** Checks at most once a day unless [force]. Returns the available update, if any. */
