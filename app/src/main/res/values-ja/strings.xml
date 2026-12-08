@@ -160,4 +160,7 @@
     <plurals name="overdue_count">
         <item quantity="other">%d 件が期限切れ</item>
     </plurals>
+    <plurals name="people_in_group">
+        <item quantity="other">%d 人</item>
+    </plurals>
 </resources>

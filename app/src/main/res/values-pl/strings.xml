@@ -166,4 +166,10 @@
         <item quantity="many">%d długów po terminie</item>
         <item quantity="other">%d długu po terminie</item>
     </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d osoba</item>
+        <item quantity="few">%d osoby</item>
+        <item quantity="many">%d osób</item>
+        <item quantity="other">%d osoby</item>
+    </plurals>
 </resources>

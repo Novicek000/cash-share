@@ -48,6 +48,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import kotlinx.coroutines.launch
+import pl.cashshare.data.Entry
+import pl.cashshare.data.Person
+import pl.cashshare.data.entries
+import pl.cashshare.ui.components.AvatarStack
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.FilledTonalButton
 import pl.cashshare.util.UpdateInfo
@@ -83,7 +87,7 @@ import pl.cashshare.ui.components.EmptyState
 import pl.cashshare.ui.theme.MoneyColors
 
 @Composable
-fun HomeScreen(onOpenPerson: (Long) -> Unit, onAddDebt: (Int) -> Unit, onOpenArchive: () -> Unit) {
+fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAddDebt: (Int) -> Unit, onOpenArchive: () -> Unit) {
     val repo = LocalContext.current.repository
     val people by repo.peopleWithDebts.collectAsStateWithLifecycle(initialValue = emptyList())
     val settings by repo.settings.state.collectAsStateWithLifecycle()
@@ -96,10 +100,7 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onAddDebt: (Int) -> Unit, onOpenArc
     val context = LocalContext.current
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    val rows = people.mapNotNull { p ->
-        val debts = p.debts.filter { it.debt.direction == direction && !it.isSettled }
-        if (debts.isEmpty()) null else p to debts
-    }.sortedByDescending { (_, d) -> d.remainingByCurrency().values.sum() }
+    val rows = people.entries(direction)
     val total = people.flatMap { p -> p.debts.filter { it.debt.direction == direction } }.remainingByCurrency()
 
     Box(Modifier.fillMaxSize()) {
@@ -176,7 +177,15 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onAddDebt: (Int) -> Unit, onOpenArc
                             )
                         }
                         Text(
-                            stringResource(R.string.people_count, rows.size),
+                            stringResource(
+                                R.string.people_count,
+                                rows.flatMap { e ->
+                                    when (e) {
+                                        is Entry.PersonEntry -> listOf(e.person.id)
+                                        is Entry.GroupEntry -> e.members.map { it.first.id }
+                                    }
+                                }.distinct().size,
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
@@ -191,19 +200,22 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onAddDebt: (Int) -> Unit, onOpenArc
                     )
                 }
             }
-            items(rows, key = { it.first.person.id }) { (p, debts) ->
-                PersonCard(
-                    p, debts, settings.currency, direction,
-                    onClick = { payFor = p.person.id },
-                    onDetails = { onOpenPerson(p.person.id) },
-                )
+            items(rows, key = { it.key }) { entry ->
+                when (entry) {
+                    is Entry.PersonEntry -> PersonCard(
+                        entry.person, entry.debts, settings.currency, direction,
+                        onClick = { payFor = entry.person.id },
+                        onDetails = { onOpenPerson(entry.person.id) },
+                    )
+                    is Entry.GroupEntry -> GroupCard(entry, settings.currency, direction, onClick = { onOpenGroup(entry.groupId) })
+                }
             }
         }
     }
     Confetti(confetti)
     }
 
-    val payPerson = people.firstOrNull { it.person.id == payFor }
+    val payPerson = rows.filterIsInstance<Entry.PersonEntry>().firstOrNull { it.person.id == payFor }
     if (payPerson != null) {
         QuickPayDialog(
             personName = payPerson.person.name,
@@ -233,7 +245,7 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onAddDebt: (Int) -> Unit, onOpenArc
 
 @Composable
 private fun PersonCard(
-    p: PersonWithDebts,
+    person: Person,
     debts: List<pl.cashshare.data.DebtWithRepayments>,
     defaultCurrency: String,
     direction: Int,
@@ -244,11 +256,11 @@ private fun PersonCard(
     ElevatedCard(onClick = onClick, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Avatar(p.person.name, p.person.avatarPath, size = 48.dp)
+                Avatar(person.name, person.avatarPath, size = 48.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        p.person.name,
+                        person.name,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -281,6 +293,38 @@ private fun PersonCard(
             }
             Spacer(Modifier.height(12.dp))
             DebtProgress(debts.overallProgress())
+        }
+    }
+}
+
+@Composable
+private fun GroupCard(entry: Entry.GroupEntry, defaultCurrency: String, direction: Int, onClick: () -> Unit) {
+    val amountColor = if (direction == Direction.I_OWE) MoneyColors.negative() else MoneyColors.positive()
+    ElevatedCard(onClick = onClick, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AvatarStack(entry.members.map { it.first })
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(entry.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        entry.members.joinToString(", ") { it.first.name },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    entry.debts.remainingByCurrency().formatJoined(defaultCurrency),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = amountColor,
+                )
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.padding(start = 4.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+            DebtProgress(entry.debts.overallProgress())
         }
     }
 }

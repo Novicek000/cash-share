@@ -166,4 +166,10 @@
         <item quantity="many">%d dluhu po splatnosti</item>
         <item quantity="other">%d dluhů po splatnosti</item>
     </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d osoba</item>
+        <item quantity="few">%d osoby</item>
+        <item quantity="many">%d osoby</item>
+        <item quantity="other">%d osob</item>
+    </plurals>
 </resources>

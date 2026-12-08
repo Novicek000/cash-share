@@ -162,4 +162,8 @@
         <item quantity="one">%d Schuld ist überfällig</item>
         <item quantity="other">%d Schulden sind überfällig</item>
     </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d Person</item>
+        <item quantity="other">%d Personen</item>
+    </plurals>
 </resources>

@@ -164,4 +164,9 @@
         <item quantity="many">%d dettes en retard</item>
         <item quantity="other">%d dettes en retard</item>
     </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d personne</item>
+        <item quantity="many">%d personnes</item>
+        <item quantity="other">%d personnes</item>
+    </plurals>
 </resources>

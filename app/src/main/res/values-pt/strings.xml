@@ -164,4 +164,9 @@
         <item quantity="many">%d dívidas vencidas</item>
         <item quantity="other">%d dívidas vencidas</item>
     </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d pessoa</item>
+        <item quantity="many">%d pessoas</item>
+        <item quantity="other">%d pessoas</item>
+    </plurals>
 </resources>

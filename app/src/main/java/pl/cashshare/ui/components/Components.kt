@@ -111,6 +111,33 @@ fun Avatar(name: String, avatarPath: String?, size: Dp = 48.dp, cookie: Boolean 
     }
 }
 
+/** Overlapping avatars for a group of people (max 3 shown, then "+N"). */
+@Composable
+fun AvatarStack(people: List<pl.cashshare.data.Person>, size: Dp = 40.dp) {
+    val shown = people.take(3)
+    val extra = people.size - shown.size
+    Box {
+        shown.forEachIndexed { i, p ->
+            Box(Modifier.padding(start = (size.value * 0.55f * i).dp)) {
+                Box(
+                    Modifier.size(size + 4.dp).clip(MaterialShapes.Circle.toShape())
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow),
+                    contentAlignment = Alignment.Center,
+                ) { Avatar(p.name, p.avatarPath, size = size) }
+            }
+        }
+        if (extra > 0) {
+            Box(Modifier.padding(start = (size.value * 0.55f * shown.size).dp)) {
+                Box(
+                    Modifier.size(size + 4.dp).clip(MaterialShapes.Circle.toShape())
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) { Text("+$extra", style = MaterialTheme.typography.labelLarge) }
+            }
+        }
+    }
+}
+
 fun initials(name: String): String = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
     .take(2).joinToString("") { it.first().uppercase() }.ifEmpty { "?" }
 

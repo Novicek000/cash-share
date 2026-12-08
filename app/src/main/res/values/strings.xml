@@ -164,4 +164,8 @@
         <item quantity="one">%d debt is overdue</item>
         <item quantity="other">%d debts are overdue</item>
     </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
 </resources>

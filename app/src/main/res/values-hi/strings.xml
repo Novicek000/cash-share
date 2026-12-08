@@ -162,4 +162,8 @@
         <item quantity="one">%d कर्ज़ की तिथि निकल गई</item>
         <item quantity="other">%d कर्ज़ों की तिथि निकल गई</item>
     </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d व्यक्ति</item>
+        <item quantity="other">%d लोग</item>
+    </plurals>
 </resources>

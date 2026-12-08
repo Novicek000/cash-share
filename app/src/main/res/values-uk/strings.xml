@@ -166,4 +166,10 @@
         <item quantity="many">%d боргів прострочено</item>
         <item quantity="other">%d боргу прострочено</item>
     </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d особа</item>
+        <item quantity="few">%d особи</item>
+        <item quantity="many">%d осіб</item>
+        <item quantity="other">%d особи</item>
+    </plurals>
 </resources>

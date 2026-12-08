@@ -474,6 +474,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                                 if (p.id != 0L) p.id
                                 else repo.addPerson(Person(name = p.name, phone = p.phone, avatarPath = p.avatarPath))
                             }
+                            val groupId = if (ids.size > 1) java.util.UUID.randomUUID().toString() else null
                             items.forEachIndexed { i, item ->
                                 val amt = parsed[i] ?: 0L
                                 val parts = if (multi && splitEqually) splitEvenly(amt, ids.size) else List(ids.size) { amt }
@@ -489,6 +490,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                                             startDate = if (monthly) startMillis else System.currentTimeMillis(),
                                             dueDate = if (monthly) null else dueMillis,
                                             note = note.trim(),
+                                            groupId = groupId,
                                         ),
                                     )
                                 }

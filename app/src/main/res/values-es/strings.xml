@@ -162,4 +162,8 @@
         <item quantity="one">%d deuda vencida</item>
         <item quantity="other">%d deudas vencidas</item>
     </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d persona</item>
+        <item quantity="other">%d personas</item>
+    </plurals>
 </resources>

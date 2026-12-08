@@ -162,4 +162,8 @@
         <item quantity="one">%d borcun süresi geçti</item>
         <item quantity="other">%d borcun süresi geçti</item>
     </plurals>
+    <plurals name="people_in_group">
+        <item quantity="one">%d kişi</item>
+        <item quantity="other">%d kişi</item>
+    </plurals>
 </resources>
