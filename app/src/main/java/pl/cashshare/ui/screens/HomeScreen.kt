@@ -1,5 +1,6 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.automirrored.filled.Sort
@@ -334,7 +335,7 @@ fun HomeScreen(
                 TextButton(
                     onClick = {
                         toDelete = null
-                        scope.launch {
+                        scope.launch(Dispatchers.Main.immediate) {
                             val removed = repo.deleteDebts(entry.debts)
                             snackbar.currentSnackbarData?.dismiss()
                             val res = withTimeoutOrNull(10_000) {
@@ -368,7 +369,7 @@ fun HomeScreen(
                 payFor = null
                 val open = payPerson.debts.filter { it.debt.direction == direction }
                 val before = open.filter { it.debt.currency == currency }.sumOf { it.remaining }
-                scope.launch {
+                scope.launch(Dispatchers.Main.immediate) {
                     val created = repo.payTowards(open, currency, amount, date.toEpochMillis(), note)
                     if (amount >= before) confetti++
                     val res = snackbar.showSnackbar(
@@ -498,7 +499,7 @@ fun UpdateBanner(info: UpdateInfo, modifier: Modifier = Modifier) {
                     if (file != null) {
                         Updates.install(context, file)
                     } else {
-                        scope.launch {
+                        scope.launch(Dispatchers.Main.immediate) {
                             val f = Updates.download(context, info)
                             if (f != null) Updates.install(context, f)
                             else runCatching {

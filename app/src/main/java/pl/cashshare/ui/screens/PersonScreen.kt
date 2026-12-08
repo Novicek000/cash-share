@@ -1,5 +1,6 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
 import pl.cashshare.ui.theme.popIn
 import pl.cashshare.ui.theme.animatedTotals
 import pl.cashshare.ui.theme.pressBounce
@@ -231,7 +232,7 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
             onDetails = null,
             onConfirm = { currency, amount, date, note ->
                 payDir = null
-                scope.launch {
+                scope.launch(Dispatchers.Main.immediate) {
                     repo.payTowards(p.debts.filter { it.debt.direction == dir }, currency, amount, date.toEpochMillis(), note)
                 }
             },
@@ -247,7 +248,7 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
-                    scope.launch {
+                    scope.launch(Dispatchers.Main.immediate) {
                         repo.deletePerson(p.person)
                         onBack()
                     }
@@ -274,7 +275,7 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                     enabled = name.isNotBlank(),
                     onClick = {
                         rename = false
-                        scope.launch {
+                        scope.launch(Dispatchers.Main.immediate) {
                             repo.updatePerson(p.person.copy(name = name.trim(), phone = phone.trim().ifEmpty { null }))
                         }
                     },

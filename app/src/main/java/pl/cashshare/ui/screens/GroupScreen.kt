@@ -1,5 +1,6 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
 import pl.cashshare.ui.theme.pressBounce
 import pl.cashshare.ui.theme.popIn
 import androidx.compose.foundation.layout.Arrangement
@@ -250,7 +251,7 @@ fun GroupScreen(groupId: String, onEdit: (String) -> Unit, onBack: () -> Unit, o
             onConfirm = { currency, amount, date, note ->
                 payFor = null
                 val before = member.second.filter { it.debt.currency == currency }.sumOf { it.remaining }
-                scope.launch {
+                scope.launch(Dispatchers.Main.immediate) {
                     val created = repo.payTowards(member.second, currency, amount, date.toEpochMillis(), note)
                     if (amount >= before) confetti++
                     val res = snackbar.showSnackbar(
@@ -273,7 +274,7 @@ fun GroupScreen(groupId: String, onEdit: (String) -> Unit, onBack: () -> Unit, o
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
-                    scope.launch {
+                    scope.launch(Dispatchers.Main.immediate) {
                         g.debts.forEach { repo.deleteDebt(it.debt) }
                         onBack()
                     }

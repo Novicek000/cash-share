@@ -1,5 +1,6 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
 import android.app.Activity
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
@@ -209,7 +210,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
     val contactPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         val uri = res.data?.data
         if (res.resultCode == Activity.RESULT_OK && uri != null) {
-            scope.launch {
+            scope.launch(Dispatchers.Main.immediate) {
                 Contacts.read(context, uri)?.let { c ->
                     val match = people.firstOrNull { it.name.equals(c.name, ignoreCase = true) }
                     addPicked(
@@ -483,7 +484,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
             Button(
                 enabled = valid,
                 onClick = {
-                    scope.launch {
+                    scope.launch(Dispatchers.Main.immediate) {
                         val startMillis = LocalDate.ofEpochDay(startDate).toEpochMillis()
                         val dueMillis = dueDate?.let { LocalDate.ofEpochDay(it).toEpochMillis() }
                         if (editingGroup) {

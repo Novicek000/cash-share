@@ -1,5 +1,6 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -129,14 +130,14 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
         val path = pendingPhoto ?: return@rememberLauncherForActivityResult
         pendingPhoto = null
         val debt = f?.debt ?: return@rememberLauncherForActivityResult
-        scope.launch {
+        scope.launch(Dispatchers.Main.immediate) {
             val saved = if (ok) Receipts.shrink(context, java.io.File(path)) else null
             if (saved != null) repo.setReceipt(debt, saved) else java.io.File(path).delete()
         }
     }
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         val debt = f?.debt ?: return@rememberLauncherForActivityResult
-        if (uri != null) scope.launch { Receipts.import(context, uri)?.let { repo.setReceipt(debt, it) } }
+        if (uri != null) scope.launch(Dispatchers.Main.immediate) { Receipts.import(context, uri)?.let { repo.setReceipt(debt, it) } }
     }
     fun capture() {
         val (file, uri) = Receipts.newCaptureTarget(context)
@@ -274,7 +275,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                         }
                         if (debt.monthly) {
                             OutlinedButton(onClick = {
-                                scope.launch {
+                                scope.launch(Dispatchers.Main.immediate) {
                                     repo.saveDebt(debt.copy(endDate = if (debt.endDate == null) System.currentTimeMillis() else null))
                                 }
                             }) {
@@ -310,7 +311,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                                 Text(stringResource(R.string.receipt_pick))
                             }
                             if (path != null) {
-                                TextButton(onClick = { scope.launch { repo.setReceipt(debt, null) } }) {
+                                TextButton(onClick = { scope.launch(Dispatchers.Main.immediate) { repo.setReceipt(debt, null) } }) {
                                     Icon(Icons.Default.Delete, null)
                                     Spacer(Modifier.width(8.dp))
                                     Text(stringResource(R.string.receipt_remove))
@@ -350,7 +351,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                         },
                         trailingContent = {
                             IconButton(onClick = {
-                                scope.launch {
+                                scope.launch(Dispatchers.Main.immediate) {
                                     repo.deleteRepayment(r)
                                     val res = snackbar.showSnackbar(
                                         message = context.getString(R.string.repayment_removed),
@@ -377,7 +378,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
             onDismiss = { showPay = false },
             onConfirm = { amount, date, note ->
                 showPay = false
-                scope.launch {
+                scope.launch(Dispatchers.Main.immediate) {
                     val id = repo.addRepayment(Repayment(debtId = f.debt.id, amountMinor = amount, date = date.toEpochMillis(), note = note))
                     if (amount >= d.remaining && d.remaining > 0) confetti++
                     val res = snackbar.showSnackbar(
@@ -403,7 +404,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
             confirmButton = {
                 TextButton(onClick = {
                     confirmForgive = false
-                    scope.launch {
+                    scope.launch(Dispatchers.Main.immediate) {
                         val r = repo.forgive(d) ?: return@launch
                         confetti++
                         val res = snackbar.showSnackbar(
@@ -439,7 +440,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
-                    scope.launch {
+                    scope.launch(Dispatchers.Main.immediate) {
                         repo.deleteDebt(f.debt)
                         onBack()
                     }

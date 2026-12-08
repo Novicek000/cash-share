@@ -1,5 +1,6 @@
 package pl.cashshare.ui.components
 
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -50,7 +51,7 @@ fun SwipeActionsBox(
     val revealPx = with(density) { 152.dp.toPx() }
     val offset = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    fun close() = scope.launch { offset.animateTo(0f) }
+    fun close() = scope.launch(Dispatchers.Main.immediate) { offset.animateTo(0f) }
 
     Box(modifier) {
         Row(
@@ -83,7 +84,7 @@ fun SwipeActionsBox(
                 .draggable(
                     orientation = Orientation.Horizontal,
                     state = rememberDraggableState { delta ->
-                        scope.launch { offset.snapTo((offset.value + delta).coerceIn(-revealPx, 0f)) }
+                        scope.launch(Dispatchers.Main.immediate) { offset.snapTo((offset.value + delta).coerceIn(-revealPx, 0f)) }
                     },
                     onDragStopped = { velocity ->
                         val open = offset.value < -revealPx / 2 || velocity < -800f

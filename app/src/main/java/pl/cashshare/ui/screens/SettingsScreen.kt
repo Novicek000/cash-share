@@ -1,5 +1,6 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.outlined.BrightnessAuto
@@ -90,7 +91,7 @@ fun SettingsScreen() {
         repo.settings.setReminders(granted)
     }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) scope.launch {
+        if (uri != null) scope.launch(Dispatchers.Main.immediate) {
             val ok = runCatching { repo.exportTo(uri) }.isSuccess
             Toast.makeText(context, if (ok) R.string.export_done else R.string.export_failed, Toast.LENGTH_SHORT).show()
         }
@@ -261,14 +262,14 @@ fun SettingsScreen() {
                     modifier = Modifier.clickable {
                         val u = update
                         if (u != null) {
-                            scope.launch {
+                            scope.launch(Dispatchers.Main.immediate) {
                                 val f = Updates.download(context, u)
                                 if (f != null) Updates.install(context, f)
                                 else runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.pageUrl))) }
                             }
                         } else if (!checking) {
                             checking = true
-                            scope.launch {
+                            scope.launch(Dispatchers.Main.immediate) {
                                 val found = Updates.check(context, force = true)
                                 checking = false
                                 if (found == null) {
@@ -321,7 +322,7 @@ fun SettingsScreen() {
                 repo.settings.setCountry(code)
                 Money.currencyForCountry(code)?.let { repo.settings.setCurrency(it) }
                 pickCountry = false
-                scope.launch { repo.refreshWidgets() }
+                scope.launch(Dispatchers.Main.immediate) { repo.refreshWidgets() }
             },
         )
     }
@@ -335,7 +336,7 @@ fun SettingsScreen() {
             onSelect = {
                 repo.settings.setCurrency(it)
                 pickCurrency = false
-                scope.launch { repo.refreshWidgets() }
+                scope.launch(Dispatchers.Main.immediate) { repo.refreshWidgets() }
             },
         )
     }
@@ -348,7 +349,7 @@ fun SettingsScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     pendingImport = null
-                    scope.launch {
+                    scope.launch(Dispatchers.Main.immediate) {
                         val result = runCatching { repo.importFrom(uri) }
                         val msg = result.fold(
                             onSuccess = { context.getString(R.string.import_done, it) },
