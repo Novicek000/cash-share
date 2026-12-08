@@ -41,6 +41,16 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./gradlew connectedDebugAndroidTest --stacktrace
 
+      - name: Show test failures
+        if: failure()
+        run: |
+          find app/build -path '*test-results*' -name '*.xml' -print0 | xargs -0 -r grep -l "<failure" | while read -r f; do
+            echo "== $f"; sed -n '/<failure/,/<\/failure>/p' "$f" | head -80
+          done
+          find app/build/outputs/androidTest-results -name '*.xml' -print0 2>/dev/null | xargs -0 -r grep -l "<failure" | while read -r f; do
+            echo "== $f"; sed -n '/<failure/,/<\/failure>/p' "$f" | head -80
+          done
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
