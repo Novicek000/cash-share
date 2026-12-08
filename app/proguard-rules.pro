@@ -1,0 +1,4 @@
+-keepattributes *Annotation*, InnerClasses
+-keep,includedescriptorclasses class pl.cashshare.**$$serializer { *; }
+-keepclassmembers class pl.cashshare.** { *** Companion; }
+-keepclasseswithmembers class pl.cashshare.** { kotlinx.serialization.KSerializer serializer(...); }
