@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
@@ -89,6 +90,32 @@ class AppFlowTest {
         rule.onNodeWithTag("save").performScrollTo().performClick()
         rule.waitUntilAtLeastOneExists(hasText("Internet+TV", substring = true), timeout)
         rule.waitUntilExactlyOneExists(tagStarts("entry_g"), timeout)
+
+        // Search filters the list
+        rule.onNodeWithContentDescription("Search").performClick()
+        rule.waitUntilAtLeastOneExists(hasTestTag("search_field"), timeout)
+        rule.onNodeWithTag("search_field").performTextInput("Pizza")
+        rule.waitUntilDoesNotExist(tagStarts("entry_g"), timeout)
+        rule.waitUntilAtLeastOneExists(hasText("Anna Test"), timeout)
+        rule.onNodeWithTag("search_field").performTextReplacement("zzzz")
+        rule.waitUntilAtLeastOneExists(hasText("Nothing found"), timeout)
+        rule.onNodeWithContentDescription("Search").performClick()
+        rule.waitUntilExactlyOneExists(tagStarts("entry_g"), timeout)
+
+        // Statistics screen opens from Summary
+        rule.onNodeWithText("Summary").performClick()
+        rule.waitUntilAtLeastOneExists(hasText("Statistics"), timeout)
+        rule.onNodeWithText("Statistics").performClick()
+        rule.waitUntilAtLeastOneExists(hasText("Last 6 months"), timeout)
+        rule.onNodeWithContentDescription("Back").performClick()
+
+        // Theme can be switched
+        rule.waitUntilAtLeastOneExists(hasText("Settings"), timeout)
+        rule.onNodeWithText("Settings").performClick()
+        rule.waitUntilAtLeastOneExists(hasText("Dark"), timeout)
+        rule.onNodeWithText("Dark").performClick()
+        rule.onNodeWithText("System").performClick()
+        rule.waitUntilAtLeastOneExists(hasText("App lock"), timeout)
     }
 
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.assertExistsCompat() = assertExists()
