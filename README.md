@@ -32,7 +32,9 @@
 
 ## Download
 
-Every push builds a debug APK with GitHub Actions. Open the **Actions** tab, pick the latest successful **Build APK** run and download the `cash-share-debug` artifact.
+Download the APK from the [latest release](https://github.com/Novicek000/cash-share/releases/latest) and install it on your phone (allow installing from unknown sources when asked).
+
+Every push to `main` also publishes a fresh test build as the [`latest-build`](https://github.com/Novicek000/cash-share/releases/tag/latest-build) pre-release. Pushing a `v*` tag (e.g. `v1.0.1`) builds and publishes a new versioned release.
 
 ## Building locally
 
