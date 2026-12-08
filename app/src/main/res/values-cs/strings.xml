@@ -156,6 +156,9 @@
     <string name="need_items">Každá položka potřebuje popis a částku</string>
     <string name="install">Instalovat</string>
     <string name="downloading">Stahování…</string>
+    <string name="remind_everyone">Připomenout všem</string>
+    <string name="remind_group_message">Ahoj! Připomínám: %1$s\n%2$s\nDíky! 🙂</string>
+    <string name="next_on">další %1$s</string>
     <plurals name="debts_count">
         <item quantity="one">%d dluh</item>
         <item quantity="few">%d dluhy</item>

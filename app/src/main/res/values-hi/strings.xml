@@ -156,6 +156,9 @@
     <string name="need_items">हर मद के लिए विवरण और राशि चाहिए</string>
     <string name="install">इंस्टॉल करें</string>
     <string name="downloading">डाउनलोड हो रहा है…</string>
+    <string name="remind_everyone">सबको याद दिलाएँ</string>
+    <string name="remind_group_message">नमस्ते! याद दिला रहा हूँ: %1$s\n%2$s\nधन्यवाद! 🙂</string>
+    <string name="next_on">अगली %1$s</string>
     <plurals name="debts_count">
         <item quantity="one">%d कर्ज़</item>
         <item quantity="other">%d कर्ज़</item>

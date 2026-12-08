@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -143,6 +144,21 @@ fun GroupScreen(groupId: String, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                             )
+                            val unpaid = g.members.filter { (_, d) -> d.any { !it.isSettled && it.remaining > 0 } }
+                            if (!owe && unpaid.isNotEmpty()) {
+                                Spacer(Modifier.height(16.dp))
+                                Button(
+                                    onClick = {
+                                        val text = Remind.groupMessage(context, g.title, unpaid.map { it.first.name to it.second })
+                                        Remind.share(context, text)
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Icon(Icons.AutoMirrored.Filled.Message, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.remind_everyone))
+                                }
+                            }
                         }
                     }
                 }
