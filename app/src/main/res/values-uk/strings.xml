@@ -124,7 +124,7 @@
     <string name="people">Особи</string>
     <string name="add_another_person">Додати ще одну особу</string>
     <string name="add_person">Додати особу</string>
-    <string name="people_hint">Введи ім\'я і натисни + або вибери з контактів. Можна додати кількох осіб.</string>
+    <string name="people_hint">Просто введи ім\'я, контакти необов\'язкові. Натисни +, щоб додати ще осіб.</string>
     <string name="items">Позиції</string>
     <string name="debt_title_hint_short">напр. Піца</string>
     <string name="amount_per_month_short">На місяць</string>
@@ -149,6 +149,11 @@
     <string name="check_updates_desc">Перевіряється автоматично раз на день</string>
     <string name="checking">Перевіряю…</string>
     <string name="up_to_date">У тебе остання версія</string>
+    <string name="who_i_owe">Кому я винен?</string>
+    <string name="who_owes_me">Хто мені винен?</string>
+    <string name="person_name">Ім\'я або назва</string>
+    <string name="need_person">Введи ім\'я, щоб зберегти</string>
+    <string name="need_items">Кожна позиція потребує опису та суми</string>
     <plurals name="debts_count">
         <item quantity="one">%d борг</item>
         <item quantity="few">%d борги</item>

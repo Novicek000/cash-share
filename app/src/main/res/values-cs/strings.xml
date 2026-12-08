@@ -124,7 +124,7 @@
     <string name="people">Osoby</string>
     <string name="add_another_person">Přidat další osobu</string>
     <string name="add_person">Přidat osobu</string>
-    <string name="people_hint">Napiš jméno a klepni na +, nebo vyber z kontaktů. Můžeš přidat více osob.</string>
+    <string name="people_hint">Stačí napsat jméno, kontakty jsou volitelné. Klepnutím na + přidáš další osoby.</string>
     <string name="items">Položky</string>
     <string name="debt_title_hint_short">např. Pizza</string>
     <string name="amount_per_month_short">Měsíčně</string>
@@ -149,6 +149,11 @@
     <string name="check_updates_desc">Kontroluje se automaticky jednou denně</string>
     <string name="checking">Kontroluji…</string>
     <string name="up_to_date">Máš nejnovější verzi</string>
+    <string name="who_i_owe">Komu dlužím?</string>
+    <string name="who_owes_me">Kdo mi dluží?</string>
+    <string name="person_name">Jméno</string>
+    <string name="need_person">Pro uložení zadej jméno</string>
+    <string name="need_items">Každá položka potřebuje popis a částku</string>
     <plurals name="debts_count">
         <item quantity="one">%d dluh</item>
         <item quantity="few">%d dluhy</item>

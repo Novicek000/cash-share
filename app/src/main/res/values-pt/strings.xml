@@ -124,7 +124,7 @@
     <string name="people">Pessoas</string>
     <string name="add_another_person">Adicionar outra pessoa</string>
     <string name="add_person">Adicionar pessoa</string>
-    <string name="people_hint">Digite um nome e toque em +, ou escolha dos contatos. Pode adicionar várias pessoas.</string>
+    <string name="people_hint">Basta digitar um nome, contatos são opcionais. Toque em + para adicionar mais pessoas.</string>
     <string name="items">Itens</string>
     <string name="debt_title_hint_short">ex.: Pizza</string>
     <string name="amount_per_month_short">Por mês</string>
@@ -149,6 +149,11 @@
     <string name="check_updates_desc">Verificado automaticamente uma vez por dia</string>
     <string name="checking">Verificando…</string>
     <string name="up_to_date">Você tem a versão mais recente</string>
+    <string name="who_i_owe">A quem eu devo?</string>
+    <string name="who_owes_me">Quem me deve?</string>
+    <string name="person_name">Nome</string>
+    <string name="need_person">Digite um nome para salvar</string>
+    <string name="need_items">Cada item precisa de descrição e valor</string>
     <plurals name="debts_count">
         <item quantity="one">%d dívida</item>
         <item quantity="many">%d dívidas</item>

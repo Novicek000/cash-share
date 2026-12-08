@@ -124,7 +124,7 @@
     <string name="people">Kişiler</string>
     <string name="add_another_person">Başka kişi ekle</string>
     <string name="add_person">Kişi ekle</string>
-    <string name="people_hint">Bir ad yazıp +\'ya dokun ya da kişilerden seç. Birden çok kişi ekleyebilirsin.</string>
+    <string name="people_hint">Sadece bir ad yaz, kişiler isteğe bağlı. Daha fazla kişi için +\'ya dokun.</string>
     <string name="items">Kalemler</string>
     <string name="debt_title_hint_short">örn. Pizza</string>
     <string name="amount_per_month_short">Aylık</string>
@@ -149,6 +149,11 @@
     <string name="check_updates_desc">Günde bir kez otomatik denetlenir</string>
     <string name="checking">Denetleniyor…</string>
     <string name="up_to_date">En son sürüme sahipsin</string>
+    <string name="who_i_owe">Kime borçluyum?</string>
+    <string name="who_owes_me">Kim bana borçlu?</string>
+    <string name="person_name">Ad</string>
+    <string name="need_person">Kaydetmek için bir ad gir</string>
+    <string name="need_items">Her kalemin açıklaması ve tutarı olmalı</string>
     <plurals name="debts_count">
         <item quantity="one">%d borç</item>
         <item quantity="other">%d borç</item>

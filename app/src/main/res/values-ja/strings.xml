@@ -124,7 +124,7 @@
     <string name="people">相手</string>
     <string name="add_another_person">別の相手を追加</string>
     <string name="add_person">相手を追加</string>
-    <string name="people_hint">名前を入力して＋をタップ、または連絡先から選択。複数人を追加できます。</string>
+    <string name="people_hint">名前を入力するだけでOK（連絡先は任意）。＋で相手を追加。</string>
     <string name="items">項目</string>
     <string name="debt_title_hint_short">例：ピザ</string>
     <string name="amount_per_month_short">月額</string>
@@ -149,6 +149,11 @@
     <string name="check_updates_desc">1日1回自動で確認します</string>
     <string name="checking">確認中…</string>
     <string name="up_to_date">最新バージョンです</string>
+    <string name="who_i_owe">誰に借りている？</string>
+    <string name="who_owes_me">誰に貸している？</string>
+    <string name="person_name">名前</string>
+    <string name="need_person">保存するには名前を入力</string>
+    <string name="need_items">各項目に内容と金額が必要です</string>
     <plurals name="debts_count">
         <item quantity="other">%d 件</item>
     </plurals>
