@@ -156,6 +156,8 @@
     <string name="need_items">每个项目都需要说明和金额</string>
     <string name="install">安装</string>
     <string name="downloading">正在下载…</string>
+    <string name="remind_everyone">提醒所有人</string>
+    <string name="remind_group_message">大家好！提醒一下：%1$s\n%2$s\n谢谢！🙂</string>
     <plurals name="debts_count">
         <item quantity="other">%d 笔债务</item>
     </plurals>

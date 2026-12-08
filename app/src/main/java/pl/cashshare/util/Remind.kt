@@ -19,6 +19,17 @@ object Remind {
         return context.getString(R.string.remind_message, firstName, lines)
     }
 
+    /** One message for a shared debt, listing what each person still owes. */
+    fun groupMessage(context: Context, title: String, members: List<Pair<String, List<DebtWithRepayments>>>): String {
+        val lines = members.mapNotNull { (name, debts) ->
+            val open = debts.filter { !it.isSettled && it.remaining > 0 && it.debt.direction == Direction.OWED_TO_ME }
+            if (open.isEmpty()) null
+            else "• $name: " + open.groupBy { it.debt.currency }.entries
+                .joinToString(" + ") { (c, l) -> Money.format(l.sumOf { it.remaining }, c) }
+        }.joinToString("\n")
+        return context.getString(R.string.remind_group_message, title, lines)
+    }
+
     fun sms(context: Context, phone: String, text: String) {
         val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(phone)))
             .putExtra("sms_body", text)

@@ -156,6 +156,8 @@
     <string name="need_items">Her kalemin açıklaması ve tutarı olmalı</string>
     <string name="install">Yükle</string>
     <string name="downloading">İndiriliyor…</string>
+    <string name="remind_everyone">Herkese hatırlat</string>
+    <string name="remind_group_message">Merhaba! Küçük bir hatırlatma: %1$s\n%2$s\nTeşekkürler! 🙂</string>
     <plurals name="debts_count">
         <item quantity="one">%d borç</item>
         <item quantity="other">%d borç</item>

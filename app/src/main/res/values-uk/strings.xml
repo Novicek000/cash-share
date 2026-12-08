@@ -156,6 +156,8 @@
     <string name="need_items">Кожна позиція потребує опису та суми</string>
     <string name="install">Встановити</string>
     <string name="downloading">Завантаження…</string>
+    <string name="remind_everyone">Нагадати всім</string>
+    <string name="remind_group_message">Привіт! Нагадую про: %1$s\n%2$s\nДякую! 🙂</string>
     <plurals name="debts_count">
         <item quantity="one">%d борг</item>
         <item quantity="few">%d борги</item>

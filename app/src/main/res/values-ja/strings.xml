@@ -156,6 +156,8 @@
     <string name="need_items">各項目に内容と金額が必要です</string>
     <string name="install">インストール</string>
     <string name="downloading">ダウンロード中…</string>
+    <string name="remind_everyone">全員にリマインド</string>
+    <string name="remind_group_message">みなさん、リマインドです：%1$s\n%2$s\nよろしくね！🙂</string>
     <plurals name="debts_count">
         <item quantity="other">%d 件</item>
     </plurals>

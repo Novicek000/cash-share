@@ -156,6 +156,8 @@
     <string name="need_items">Każda pozycja potrzebuje opisu i kwoty</string>
     <string name="install">Zainstaluj</string>
     <string name="downloading">Pobieranie…</string>
+    <string name="remind_everyone">Przypomnij wszystkim</string>
+    <string name="remind_group_message">Hej! Przypominam o: %1$s\n%2$s\nDzięki! 🙂</string>
     <plurals name="debts_count">
         <item quantity="one">%d dług</item>
         <item quantity="few">%d długi</item>
