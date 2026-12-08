@@ -49,6 +49,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import kotlinx.coroutines.launch
 import pl.cashshare.data.Entry
+import pl.cashshare.data.nextInstalment
 import pl.cashshare.data.Person
 import pl.cashshare.data.entries
 import pl.cashshare.ui.components.AvatarStack
@@ -266,8 +267,11 @@ private fun PersonCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        val next = debts.filter { it.debt.monthly }.mapNotNull { it.debt.nextInstalment() }.minOrNull()
                         Text(
-                            pluralDebts(debts.size),
+                            pluralDebts(debts.size) + (next?.let {
+                                " · " + stringResource(R.string.next_on, it.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)))
+                            } ?: ""),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

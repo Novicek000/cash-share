@@ -158,6 +158,7 @@
     <string name="downloading">Descargando…</string>
     <string name="remind_everyone">Recordar a todos</string>
     <string name="remind_group_message">¡Hola! Un recordatorio sobre: %1$s\n%2$s\n¡Gracias! 🙂</string>
+    <string name="next_on">próxima %1$s</string>
     <plurals name="debts_count">
         <item quantity="one">%d deuda</item>
         <item quantity="other">%d deudas</item>

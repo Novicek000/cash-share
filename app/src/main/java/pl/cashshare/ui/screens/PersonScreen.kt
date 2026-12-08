@@ -62,6 +62,7 @@ import pl.cashshare.data.Money
 import pl.cashshare.data.formatJoined
 import pl.cashshare.data.isOverdue
 import pl.cashshare.data.isSettled
+import pl.cashshare.data.nextInstalment
 import pl.cashshare.data.paid
 import pl.cashshare.data.progress
 import pl.cashshare.data.remaining
@@ -304,6 +305,7 @@ fun DebtCard(d: DebtWithRepayments, onClick: () -> Unit, showPerson: String? = n
                     val sub = buildList {
                         showPerson?.let { add(it) }
                         if (d.debt.monthly) add(stringResource(R.string.monthly_amount, Money.format(d.debt.amountMinor, d.debt.currency)))
+                        d.debt.nextInstalment()?.let { add(stringResource(R.string.next_on, it.format(fmt))) }
                         d.debt.dueDate?.let { add(stringResource(R.string.due_on, it.toLocalDate().format(fmt))) }
                     }.joinToString(" · ")
                     if (sub.isNotEmpty()) {

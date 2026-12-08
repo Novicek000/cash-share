@@ -158,6 +158,7 @@
     <string name="downloading">ダウンロード中…</string>
     <string name="remind_everyone">全員にリマインド</string>
     <string name="remind_group_message">みなさん、リマインドです：%1$s\n%2$s\nよろしくね！🙂</string>
+    <string name="next_on">次回 %1$s</string>
     <plurals name="debts_count">
         <item quantity="other">%d 件</item>
     </plurals>

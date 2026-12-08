@@ -160,6 +160,7 @@
     <string name="downloading">Downloading…</string>
     <string name="remind_everyone">Remind everyone</string>
     <string name="remind_group_message">Hi! A friendly reminder about: %1$s\n%2$s\nThanks! 🙂</string>
+    <string name="next_on">next %1$s</string>
     <plurals name="debts_count">
         <item quantity="one">%d debt</item>
         <item quantity="other">%d debts</item>
