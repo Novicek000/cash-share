@@ -1,5 +1,6 @@
 package pl.cashshare.ui.components
 
+import androidx.compose.animation.core.animateFloat
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -47,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -143,8 +145,13 @@ fun initials(name: String): String = name.trim().split(Regex("\\s+")).filter { i
 
 @Composable
 fun DebtProgress(progress: Float, modifier: Modifier = Modifier, thick: Boolean = false) {
+    // Fills up from empty with a soft spring the first time it appears, then follows changes.
+    val anim = remember { Animatable(0f) }
+    LaunchedEffect(progress) {
+        anim.animateTo(progress, androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 60f))
+    }
     LinearWavyProgressIndicator(
-        progress = { progress },
+        progress = { anim.value.coerceIn(0f, 1f) },
         modifier = modifier.fillMaxWidth().height(if (thick) 14.dp else 10.dp),
         stopSize = 0.dp,
     )
@@ -293,15 +300,40 @@ fun EmptyState(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Str
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        val float = androidx.compose.animation.core.rememberInfiniteTransition(label = "empty")
+        val dy by float.animateFloat(
+            initialValue = -6f, targetValue = 6f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                tween(1800, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                androidx.compose.animation.core.RepeatMode.Reverse,
+            ),
+            label = "float",
+        )
+        val spin by float.animateFloat(
+            initialValue = 0f, targetValue = 360f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(tween(14000, easing = LinearEasing)),
+            label = "spin",
+        )
         Box(
-            modifier = Modifier.size(96.dp).clip(MaterialShapes.Cookie7Sided.toShape())
+            modifier = Modifier.size(96.dp)
+                .graphicsLayer { translationY = dy * density; rotationZ = spin }
+                .clip(MaterialShapes.Cookie7Sided.toShape())
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, modifier = Modifier.size(44.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            Icon(
+                icon, null,
+                modifier = Modifier.size(44.dp).graphicsLayer { rotationZ = -spin },
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
         }
-        Text(title, style = MaterialTheme.typography.titleLarge)
-        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(
+            subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
     }
 }
 

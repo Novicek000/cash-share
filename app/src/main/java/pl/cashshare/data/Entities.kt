@@ -58,6 +58,8 @@ data class Debt(
     val endDate: Long? = null,
     /** Debts saved together for several people share a group id and are shown as one entry. */
     val groupId: String? = null,
+    /** Photo of the receipt, stored in the app's private files. */
+    val receiptPath: String? = null,
 )
 
 @Serializable
@@ -79,6 +81,8 @@ data class Repayment(
     val amountMinor: Long,
     val date: Long = System.currentTimeMillis(),
     val note: String = "",
+    /** True when the rest of the debt was forgiven instead of paid back. */
+    val forgiven: Boolean = false,
 )
 
 data class DebtWithRepayments(

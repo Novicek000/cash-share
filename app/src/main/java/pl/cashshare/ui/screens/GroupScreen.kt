@@ -1,5 +1,8 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
+import pl.cashshare.ui.theme.pressBounce
+import pl.cashshare.ui.theme.popIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
@@ -76,7 +80,7 @@ import pl.cashshare.ui.components.SectionTitle
 import pl.cashshare.util.Remind
 
 @Composable
-fun GroupScreen(groupId: String, onBack: () -> Unit, onOpenDebt: (Long) -> Unit, onOpenPerson: (Long) -> Unit) {
+fun GroupScreen(groupId: String, onEdit: (String) -> Unit, onBack: () -> Unit, onOpenDebt: (Long) -> Unit, onOpenPerson: (Long) -> Unit) {
     val context = LocalContext.current
     val repo = context.repository
     val people by repo.peopleWithDebts.collectAsStateWithLifecycle(initialValue = null)
@@ -98,6 +102,7 @@ fun GroupScreen(groupId: String, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                     },
                     actions = {
+                        IconButton(onClick = { onEdit(groupId) }) { Icon(Icons.Default.Edit, stringResource(R.string.edit)) }
                         IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, stringResource(R.string.delete)) }
                     },
                 )
@@ -116,7 +121,7 @@ fun GroupScreen(groupId: String, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                             containerColor = if (owe) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
                         ),
                         shape = MaterialTheme.shapes.extraLarge,
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(16.dp).popIn(),
                     ) {
                         Column(Modifier.padding(24.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -168,7 +173,7 @@ fun GroupScreen(groupId: String, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                     ElevatedCard(
                         onClick = { if (!done) payFor = person.id else onOpenPerson(person.id) },
                         shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).pressBounce(),
                     ) {
                         Column(Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -246,7 +251,7 @@ fun GroupScreen(groupId: String, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
             onConfirm = { currency, amount, date, note ->
                 payFor = null
                 val before = member.second.filter { it.debt.currency == currency }.sumOf { it.remaining }
-                scope.launch {
+                scope.launch(Dispatchers.Main.immediate) {
                     val created = repo.payTowards(member.second, currency, amount, date.toEpochMillis(), note)
                     if (amount >= before) confetti++
                     val res = snackbar.showSnackbar(
@@ -263,12 +268,13 @@ fun GroupScreen(groupId: String, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
     if (confirmDelete && g != null) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.delete_debt)) },
-            text = { Text(stringResource(R.string.delete_debt_confirm, g.title)) },
+            icon = { Icon(Icons.Default.Delete, null) },
+            title = { Text(stringResource(R.string.delete_entry_title)) },
+            text = { Text(stringResource(R.string.delete_entry_confirm, g.title)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
-                    scope.launch {
+                    scope.launch(Dispatchers.Main.immediate) {
                         g.debts.forEach { repo.deleteDebt(it.debt) }
                         onBack()
                     }

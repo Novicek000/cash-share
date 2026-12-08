@@ -1,5 +1,22 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import pl.cashshare.ui.theme.animatedTotals
+import pl.cashshare.ui.theme.popIn
+import pl.cashshare.ui.theme.pressBounce
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,6 +56,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Box
@@ -48,6 +66,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.testTag
+import pl.cashshare.ui.components.SwipeActionsBox
 import pl.cashshare.data.Entry
 import pl.cashshare.data.nextInstalment
 import pl.cashshare.data.Person
@@ -88,12 +112,20 @@ import pl.cashshare.ui.components.EmptyState
 import pl.cashshare.ui.theme.MoneyColors
 
 @Composable
-fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAddDebt: (Int) -> Unit, onOpenArchive: () -> Unit) {
+fun HomeScreen(
+    onOpenPerson: (Long) -> Unit,
+    onOpenGroup: (String) -> Unit,
+    onAddDebt: (Int) -> Unit,
+    onOpenArchive: () -> Unit,
+    onEditDebt: (Long) -> Unit,
+    onEditGroup: (String) -> Unit,
+) {
     val repo = LocalContext.current.repository
     val people by repo.peopleWithDebts.collectAsStateWithLifecycle(initialValue = emptyList())
     val settings by repo.settings.state.collectAsStateWithLifecycle()
     var direction by rememberSaveable { mutableIntStateOf(Direction.I_OWE) }
     var payFor by remember { mutableStateOf<Long?>(null) }
+    var toDelete by remember { mutableStateOf<Entry?>(null) }
     var confetti by remember { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
     val update by Updates.available.collectAsStateWithLifecycle()
@@ -101,8 +133,16 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAd
     val context = LocalContext.current
     val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    val rows = people.entries(direction)
-    val total = people.flatMap { p -> p.debts.filter { it.debt.direction == direction } }.remainingByCurrency()
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var sort by rememberSaveable { mutableIntStateOf(Sort.AMOUNT) }
+    var sortMenu by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex < 2 } }
+
+    val allRows = people.entries(direction)
+    val rows = allRows.filter { it.matches(query) }.sortedWith(Sort.comparator(sort))
+    val total = animatedTotals(people.flatMap { p -> p.debts.filter { it.debt.direction == direction } }.remainingByCurrency())
 
     Box(Modifier.fillMaxSize()) {
     Scaffold(
@@ -112,6 +152,28 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAd
             LargeTopAppBar(
                 title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold) },
                 actions = {
+                    IconButton(onClick = {
+                        searchOpen = !searchOpen
+                        if (!searchOpen) query = ""
+                    }) {
+                        Icon(if (searchOpen) Icons.Default.SearchOff else Icons.Default.Search, stringResource(R.string.search))
+                    }
+                    Box {
+                        IconButton(onClick = { sortMenu = true }) {
+                            Icon(Icons.AutoMirrored.Filled.Sort, stringResource(R.string.sort))
+                        }
+                        DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                            Sort.all.forEach { (mode, label) ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(label)) },
+                                    onClick = { sort = mode; sortMenu = false },
+                                    trailingIcon = if (sort == mode) {
+                                        { Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary) }
+                                    } else null,
+                                )
+                            }
+                        }
+                    }
                     IconButton(onClick = onOpenArchive) {
                         Icon(Icons.Outlined.Inventory2, stringResource(R.string.archive))
                     }
@@ -122,12 +184,15 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAd
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { onAddDebt(direction) },
+                expanded = fabExpanded,
                 icon = { Icon(Icons.Default.Add, null) },
                 text = { Text(stringResource(R.string.add_debt)) },
+                modifier = Modifier.testTag("add_debt").pressBounce(0.9f),
             )
         },
     ) { padding ->
         LazyColumn(
+            state = listState,
             contentPadding = PaddingValues(
                 top = padding.calculateTopPadding() + 4.dp,
                 bottom = padding.calculateBottomPadding() + 96.dp,
@@ -138,7 +203,25 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAd
             modifier = Modifier.fillMaxSize(),
         ) {
             update?.let { info ->
-                item { UpdateBanner(info) }
+                item { UpdateBanner(info, Modifier.popIn()) }
+            }
+            if (searchOpen) {
+                item(key = "search") {
+                    val focus = remember { FocusRequester() }
+                    LaunchedEffect(Unit) { focus.requestFocus() }
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        leadingIcon = { Icon(Icons.Default.Search, null) },
+                        trailingIcon = if (query.isNotEmpty()) {
+                            { IconButton(onClick = { query = "" }) { Icon(Icons.Default.Close, stringResource(R.string.clear)) } }
+                        } else null,
+                        placeholder = { Text(stringResource(R.string.search_hint)) },
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.extraLarge,
+                        modifier = Modifier.fillMaxWidth().focusRequester(focus).animateItem().testTag("search_field"),
+                    )
+                }
             }
             item {
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -170,13 +253,11 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAd
                             stringResource(if (owe) R.string.total_i_owe else R.string.total_owed_to_me),
                             style = MaterialTheme.typography.titleMedium,
                         )
-                        AnimatedContent(targetState = total.formatJoined(settings.currency), label = "total") { text ->
-                            Text(
-                                text,
-                                style = MaterialTheme.typography.displaySmall,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
+                        Text(
+                            total.formatJoined(settings.currency),
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.Bold,
+                        )
                         Text(
                             stringResource(
                                 R.string.people_count,
@@ -192,28 +273,87 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAd
                     }
                 }
             }
-            if (rows.isEmpty()) {
-                item {
+            if (rows.isEmpty() && allRows.isNotEmpty()) {
+                item(key = "no_results") {
                     EmptyState(
+                        icon = Icons.Default.SearchOff,
+                        title = stringResource(R.string.no_results),
+                        subtitle = stringResource(R.string.no_results_hint),
+                        modifier = Modifier.animateItem(),
+                    )
+                }
+            }
+            if (allRows.isEmpty()) {
+                item(key = "empty_$direction") {
+                    EmptyState(
+                        modifier = Modifier.animateItem(),
                         icon = Icons.Outlined.Savings,
                         title = stringResource(R.string.empty_title),
                         subtitle = stringResource(if (direction == Direction.I_OWE) R.string.empty_i_owe else R.string.empty_owed),
                     )
                 }
             }
-            items(rows, key = { it.key }) { entry ->
-                when (entry) {
-                    is Entry.PersonEntry -> PersonCard(
-                        entry.person, entry.debts, settings.currency, direction,
-                        onClick = { payFor = entry.person.id },
-                        onDetails = { onOpenPerson(entry.person.id) },
-                    )
-                    is Entry.GroupEntry -> GroupCard(entry, settings.currency, direction, onClick = { onOpenGroup(entry.groupId) })
+            itemsIndexed(rows, key = { _, e -> e.key }) { index, entry ->
+                SwipeActionsBox(
+                    tag = entry.key,
+                    onEdit = {
+                        when (entry) {
+                            is Entry.GroupEntry -> onEditGroup(entry.groupId)
+                            is Entry.PersonEntry ->
+                                if (entry.debts.size == 1) onEditDebt(entry.debts.first().debt.id) else onOpenPerson(entry.person.id)
+                        }
+                    },
+                    onDelete = { toDelete = entry },
+                    modifier = Modifier.animateItem().popIn(if (index < 6) index else 0),
+                ) {
+                    when (entry) {
+                        is Entry.PersonEntry -> PersonCard(
+                            entry.person, entry.debts, settings.currency, direction,
+                            onClick = { payFor = entry.person.id },
+                            onDetails = { onOpenPerson(entry.person.id) },
+                        )
+                        is Entry.GroupEntry -> GroupCard(entry, settings.currency, direction, onClick = { onOpenGroup(entry.groupId) })
+                    }
                 }
             }
         }
     }
     Confetti(confetti)
+    }
+
+    toDelete?.let { entry ->
+        val name = when (entry) {
+            is Entry.PersonEntry -> entry.person.name
+            is Entry.GroupEntry -> entry.title
+        }
+        AlertDialog(
+            onDismissRequest = { toDelete = null },
+            icon = { Icon(Icons.Default.Delete, null) },
+            title = { Text(stringResource(R.string.delete_entry_title)) },
+            text = { Text(stringResource(R.string.delete_entry_confirm, name)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        toDelete = null
+                        scope.launch(Dispatchers.Main.immediate) {
+                            val removed = repo.deleteDebts(entry.debts)
+                            snackbar.currentSnackbarData?.dismiss()
+                            val res = withTimeoutOrNull(10_000) {
+                                snackbar.showSnackbar(
+                                    message = context.getString(R.string.deleted_name, name),
+                                    actionLabel = context.getString(R.string.restore_deleted),
+                                    duration = SnackbarDuration.Indefinite,
+                                )
+                            }
+                            if (res == null) snackbar.currentSnackbarData?.dismiss()
+                            if (res == SnackbarResult.ActionPerformed) repo.restore(removed)
+                        }
+                    },
+                    modifier = Modifier.testTag("confirm_delete"),
+                ) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = { TextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 
     val payPerson = rows.filterIsInstance<Entry.PersonEntry>().firstOrNull { it.person.id == payFor }
@@ -229,7 +369,7 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAd
                 payFor = null
                 val open = payPerson.debts.filter { it.debt.direction == direction }
                 val before = open.filter { it.debt.currency == currency }.sumOf { it.remaining }
-                scope.launch {
+                scope.launch(Dispatchers.Main.immediate) {
                     val created = repo.payTowards(open, currency, amount, date.toEpochMillis(), note)
                     if (amount >= before) confetti++
                     val res = snackbar.showSnackbar(
@@ -254,7 +394,7 @@ private fun PersonCard(
     onDetails: () -> Unit,
 ) {
     val amountColor = if (direction == Direction.I_OWE) MoneyColors.negative() else MoneyColors.positive()
-    ElevatedCard(onClick = onClick, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+    ElevatedCard(onClick = onClick, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().pressBounce()) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Avatar(person.name, person.avatarPath, size = 48.dp)
@@ -304,7 +444,7 @@ private fun PersonCard(
 @Composable
 private fun GroupCard(entry: Entry.GroupEntry, defaultCurrency: String, direction: Int, onClick: () -> Unit) {
     val amountColor = if (direction == Direction.I_OWE) MoneyColors.negative() else MoneyColors.positive()
-    ElevatedCard(onClick = onClick, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+    ElevatedCard(onClick = onClick, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().pressBounce()) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AvatarStack(entry.members.map { it.first })
@@ -334,12 +474,12 @@ private fun GroupCard(entry: Entry.GroupEntry, defaultCurrency: String, directio
 }
 
 @Composable
-fun UpdateBanner(info: UpdateInfo) {
+fun UpdateBanner(info: UpdateInfo, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         shape = MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.SystemUpdate, null)
@@ -359,7 +499,7 @@ fun UpdateBanner(info: UpdateInfo) {
                     if (file != null) {
                         Updates.install(context, file)
                     } else {
-                        scope.launch {
+                        scope.launch(Dispatchers.Main.immediate) {
                             val f = Updates.download(context, info)
                             if (f != null) Updates.install(context, f)
                             else runCatching {
@@ -381,6 +521,43 @@ fun UpdateBanner(info: UpdateInfo) {
             }
         }
     }
+}
+
+/** Sort modes of the main list. */
+private object Sort {
+    const val AMOUNT = 0
+    const val NAME = 1
+    const val DUE = 2
+    const val NEWEST = 3
+
+    val all = listOf(AMOUNT to R.string.sort_amount, NAME to R.string.sort_name, DUE to R.string.sort_due, NEWEST to R.string.sort_newest)
+
+    private fun Entry.name(): String = when (this) {
+        is Entry.PersonEntry -> person.name
+        is Entry.GroupEntry -> title
+    }
+
+    private fun Entry.nextDate(): Long = debts.mapNotNull { d ->
+        if (d.debt.monthly) d.debt.nextInstalment()?.toEpochMillis() else d.debt.dueDate
+    }.minOrNull() ?: Long.MAX_VALUE
+
+    fun comparator(mode: Int): Comparator<Entry> = when (mode) {
+        NAME -> compareBy { it.name().lowercase() }
+        DUE -> compareBy { it.nextDate() }
+        NEWEST -> compareByDescending { e -> e.debts.maxOfOrNull { it.debt.createdAt } ?: 0L }
+        else -> compareByDescending { e -> e.debts.remainingByCurrency().values.sum() }
+    }
+}
+
+/** Search across names, titles and notes. */
+private fun Entry.matches(query: String): Boolean {
+    val q = query.trim()
+    if (q.isEmpty()) return true
+    val names = when (this) {
+        is Entry.PersonEntry -> listOf(person.name)
+        is Entry.GroupEntry -> members.map { it.first.name } + title
+    }
+    return (names + debts.map { it.debt.title } + debts.map { it.debt.note }).any { it.contains(q, ignoreCase = true) }
 }
 
 @Composable

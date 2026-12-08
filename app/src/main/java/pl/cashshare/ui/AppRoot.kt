@@ -1,5 +1,6 @@
 package pl.cashshare.ui
 
+import pl.cashshare.ui.theme.Motion
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -43,6 +44,7 @@ import pl.cashshare.ui.screens.HomeScreen
 import pl.cashshare.ui.screens.OnboardingScreen
 import pl.cashshare.ui.screens.PersonScreen
 import pl.cashshare.ui.screens.SettingsScreen
+import pl.cashshare.ui.screens.StatsScreen
 import pl.cashshare.ui.screens.SummaryScreen
 
 object Routes {
@@ -51,16 +53,17 @@ object Routes {
     const val SUMMARY = "summary"
     const val SETTINGS = "settings"
     const val ARCHIVE = "archive"
+    const val STATS = "stats"
     const val PERSON = "person/{id}"
     const val DEBT = "debt/{id}"
     const val GROUP = "group/{gid}"
-    const val EDIT = "edit?debtId={debtId}&personId={personId}&direction={direction}"
+    const val EDIT = "edit?debtId={debtId}&personId={personId}&direction={direction}&groupId={groupId}"
 
     fun person(id: Long) = "person/$id"
     fun debt(id: Long) = "debt/$id"
     fun group(gid: String) = "group/$gid"
-    fun edit(debtId: Long = 0, personId: Long = 0, direction: Int = -1) =
-        "edit?debtId=$debtId&personId=$personId&direction=$direction"
+    fun edit(debtId: Long = 0, personId: Long = 0, direction: Int = -1, groupId: String? = null) =
+        "edit?debtId=$debtId&personId=$personId&direction=$direction" + (groupId?.let { "&groupId=$it" } ?: "")
 }
 
 private data class TopLevel(val route: String, val label: Int, val icon: ImageVector, val selectedIcon: ImageVector)
@@ -72,7 +75,12 @@ private val topLevel = listOf(
 )
 
 @Composable
-fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
+fun AppRoot(
+    openDebtId: Long,
+    onDebtOpened: () -> Unit,
+    openAddDirection: Int = -2,
+    onAddOpened: () -> Unit = {},
+) {
     val context = LocalContext.current
     val repo = context.repository
     val settings by repo.settings.state.collectAsStateWithLifecycle()
@@ -93,6 +101,13 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
         if (openDebtId > 0 && settings.onboarded) {
             nav.navigate(Routes.debt(openDebtId))
             onDebtOpened()
+        }
+    }
+
+    LaunchedEffect(openAddDirection, settings.onboarded) {
+        if (openAddDirection >= 0 && settings.onboarded) {
+            nav.navigate(Routes.edit(direction = openAddDirection))
+            onAddOpened()
         }
     }
 
@@ -118,29 +133,37 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
             NavHost(
                 navController = nav,
                 startDestination = start,
-                enterTransition = { slideInHorizontally { it / 4 } + fadeIn() },
-                exitTransition = { fadeOut() },
-                popEnterTransition = { fadeIn() },
-                popExitTransition = { slideOutHorizontally { it / 4 } + fadeOut() },
+                enterTransition = { Motion.enter },
+                exitTransition = { Motion.exit },
+                popEnterTransition = { Motion.popEnter },
+                popExitTransition = { Motion.popExit },
             ) {
                 composable(Routes.ONBOARDING) {
                     OnboardingScreen(onDone = {
                         nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
                     })
                 }
-                composable(Routes.HOME, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
+                composable(Routes.HOME, enterTransition = { Motion.tabEnter }, exitTransition = { Motion.tabExit }) {
                     HomeScreen(
                         onOpenPerson = { nav.navigate(Routes.person(it)) },
                         onOpenGroup = { nav.navigate(Routes.group(it)) },
                         onAddDebt = { dir -> nav.navigate(Routes.edit(direction = dir)) },
+                        onEditDebt = { nav.navigate(Routes.edit(debtId = it)) },
+                        onEditGroup = { nav.navigate(Routes.edit(groupId = it)) },
                         onOpenArchive = { nav.navigate(Routes.ARCHIVE) },
                     )
                 }
-                composable(Routes.SUMMARY, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
-                    SummaryScreen(onOpenDebt = { nav.navigate(Routes.debt(it)) })
+                composable(Routes.SUMMARY, enterTransition = { Motion.tabEnter }, exitTransition = { Motion.tabExit }) {
+                    SummaryScreen(
+                        onOpenDebt = { nav.navigate(Routes.debt(it)) },
+                        onOpenStats = { nav.navigate(Routes.STATS) },
+                    )
                 }
-                composable(Routes.SETTINGS, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
+                composable(Routes.SETTINGS, enterTransition = { Motion.tabEnter }, exitTransition = { Motion.tabExit }) {
                     SettingsScreen()
+                }
+                composable(Routes.STATS) {
+                    StatsScreen(onBack = { nav.popBackStack() })
                 }
                 composable(Routes.ARCHIVE) {
                     ArchiveScreen(onBack = { nav.popBackStack() }, onOpenDebt = { nav.navigate(Routes.debt(it)) })
@@ -148,6 +171,7 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
                 composable(Routes.GROUP, arguments = listOf(navArgument("gid") { type = NavType.StringType })) { entry ->
                     GroupScreen(
                         groupId = entry.arguments?.getString("gid").orEmpty(),
+                        onEdit = { nav.navigate(Routes.edit(groupId = it)) },
                         onBack = { nav.popBackStack() },
                         onOpenDebt = { nav.navigate(Routes.debt(it)) },
                         onOpenPerson = { nav.navigate(Routes.person(it)) },
@@ -177,6 +201,7 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
                         navArgument("debtId") { type = NavType.LongType; defaultValue = 0L },
                         navArgument("personId") { type = NavType.LongType; defaultValue = 0L },
                         navArgument("direction") { type = NavType.IntType; defaultValue = -1 },
+                        navArgument("groupId") { type = NavType.StringType; nullable = true; defaultValue = null },
                     ),
                 ) { entry ->
                     val args = entry.arguments
@@ -185,6 +210,7 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
                         initialPersonId = args?.getLong("personId") ?: 0L,
                         initialDirection = args?.getInt("direction") ?: -1,
                         onBack = { nav.popBackStack() },
+                        groupId = args?.getString("groupId"),
                     )
                 }
             }

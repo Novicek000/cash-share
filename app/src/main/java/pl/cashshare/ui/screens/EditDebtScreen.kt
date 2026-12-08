@@ -1,5 +1,6 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
 import android.app.Activity
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
@@ -69,6 +70,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -97,7 +99,7 @@ import java.time.format.FormatStyle
 data class PickedPerson(val id: Long, val name: String, val phone: String? = null, val avatarPath: String? = null)
 
 @Serializable
-data class LineItem(val title: String = "", val amount: String = "")
+data class LineItem(val title: String = "", val amount: String = "", val orig: String? = null)
 
 private val pickedSaver = Saver<List<PickedPerson>, String>(
     save = { Json.encodeToString(ListSerializer(PickedPerson.serializer()), it) },
@@ -117,7 +119,7 @@ fun splitEvenly(total: Long, n: Int): List<Long> {
 }
 
 @Composable
-fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, onBack: () -> Unit) {
+fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, onBack: () -> Unit, groupId: String? = null) {
     val context = LocalContext.current
     val repo = context.repository
     val scope = rememberCoroutineScope()
@@ -125,8 +127,10 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
     val settings = repo.settings.current
     val fmt = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
     val editing = debtId != 0L
+    val editingGroup = groupId != null
 
-    var loaded by rememberSaveable { mutableStateOf(!editing) }
+    var loaded by rememberSaveable { mutableStateOf(!editing && !editingGroup) }
+    var groupDebts by remember { mutableStateOf<List<Debt>>(emptyList()) }
     var existing by remember { mutableStateOf<Debt?>(null) }
     var picked by rememberSaveable(stateSaver = pickedSaver) { mutableStateOf(emptyList<PickedPerson>()) }
     var personQuery by rememberSaveable { mutableStateOf("") }
@@ -162,6 +166,35 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
             }
         }
     }
+    LaunchedEffect(groupId) {
+        if (groupId == null) return@LaunchedEffect
+        val debts = repo.groupOnce(groupId)
+        groupDebts = debts
+        if (loaded || debts.isEmpty()) return@LaunchedEffect
+        val first = debts.first()
+        picked = debts.map { it.personId }.distinct().mapNotNull { pid ->
+            repo.personOnce(pid)?.let { PickedPerson(it.id, it.name, it.phone, it.avatarPath) }
+        }
+        var anySplit = false
+        items = debts.groupBy { it.title }.map { (title, l) ->
+            val amounts = l.map { it.amountMinor }
+            if (amounts.distinct().size == 1) {
+                LineItem(title, Money.toInput(amounts.first()), title)
+            } else {
+                anySplit = true
+                LineItem(title, Money.toInput(amounts.sum()), title)
+            }
+        }
+        splitEqually = anySplit
+        direction = first.direction
+        currency = first.currency
+        monthly = first.monthly
+        startDate = first.startDate.toLocalDate().toEpochDay()
+        dueDate = first.dueDate?.toLocalDate()?.toEpochDay()
+        note = first.note
+        loaded = true
+    }
+
     LaunchedEffect(initialPersonId) {
         if (!editing && initialPersonId != 0L && picked.isEmpty()) {
             repo.personOnce(initialPersonId)?.let { picked = listOf(PickedPerson(it.id, it.name, it.phone, it.avatarPath)) }
@@ -177,7 +210,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
     val contactPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         val uri = res.data?.data
         if (res.resultCode == Activity.RESULT_OK && uri != null) {
-            scope.launch {
+            scope.launch(Dispatchers.Main.immediate) {
                 Contacts.read(context, uri)?.let { c ->
                     val match = people.firstOrNull { it.name.equals(c.name, ignoreCase = true) }
                     addPicked(
@@ -209,7 +242,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (!editing) R.string.new_debt else R.string.edit_debt)) },
+                title = { Text(stringResource(if (!editing && !editingGroup) R.string.new_debt else R.string.edit_debt)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Default.Close, stringResource(R.string.cancel)) } },
             )
         },
@@ -294,7 +327,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                             }
                         },
                         supportingText = { Text(stringResource(R.string.people_hint)) },
-                        modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+                        modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable).testTag("person_field"),
                     )
                     ExposedDropdownMenu(
                         expanded = peopleMenu && suggestions.isNotEmpty(),
@@ -333,7 +366,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                         label = { Text(stringResource(R.string.debt_title)) },
                         placeholder = { Text(stringResource(R.string.debt_title_hint_short)) },
                         singleLine = true,
-                        modifier = Modifier.weight(1.4f),
+                        modifier = Modifier.weight(1.4f).testTag("title_$index"),
                     )
                     Spacer(Modifier.width(8.dp))
                     OutlinedTextField(
@@ -343,7 +376,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         isError = item.amount.isNotBlank() && parsed[index] == null,
                         singleLine = true,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).testTag("amount_$index"),
                     )
                     if (items.size > 1) {
                         IconButton(onClick = { items = items.toMutableList().also { it.removeAt(index) } }, modifier = Modifier.padding(top = 8.dp)) {
@@ -451,10 +484,39 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
             Button(
                 enabled = valid,
                 onClick = {
-                    scope.launch {
+                    scope.launch(Dispatchers.Main.immediate) {
                         val startMillis = LocalDate.ofEpochDay(startDate).toEpochMillis()
                         val dueMillis = dueDate?.let { LocalDate.ofEpochDay(it).toEpochMillis() }
-                        if (editing) {
+                        if (editingGroup) {
+                            val ids = allPeople.map { p ->
+                                if (p.id != 0L) p.id
+                                else repo.addPerson(Person(name = p.name, phone = p.phone, avatarPath = p.avatarPath))
+                            }
+                            val gid = groupId!!
+                            val wanted = mutableListOf<Debt>()
+                            items.forEachIndexed { i, item ->
+                                val amt = parsed[i] ?: 0L
+                                val parts = if (ids.size > 1 && splitEqually) splitEvenly(amt, ids.size) else List(ids.size) { amt }
+                                ids.forEachIndexed { pi, pid ->
+                                    val old = groupDebts.firstOrNull { it.personId == pid && it.title == (item.orig ?: item.title) }
+                                    val base = old ?: Debt(personId = pid, direction = direction, title = "", amountMinor = 0, currency = currency, groupId = gid)
+                                    wanted += base.copy(
+                                        personId = pid,
+                                        direction = direction,
+                                        title = item.title.trim(),
+                                        amountMinor = parts[pi],
+                                        currency = currency,
+                                        monthly = monthly,
+                                        startDate = if (monthly) startMillis else base.startDate,
+                                        dueDate = if (monthly) null else dueMillis,
+                                        endDate = if (monthly) base.endDate else null,
+                                        note = note.trim(),
+                                        groupId = gid,
+                                    )
+                                }
+                            }
+                            repo.saveGroup(groupDebts, wanted)
+                        } else if (editing) {
                             val base = existing ?: return@launch
                             repo.saveDebt(
                                 base.copy(
@@ -499,7 +561,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                         onBack()
                     }
                 },
-                modifier = Modifier.fillMaxWidth().height(56.dp).padding(bottom = 0.dp),
+                modifier = Modifier.fillMaxWidth().height(56.dp).testTag("save"),
             ) { Text(stringResource(R.string.save)) }
             Spacer(Modifier.height(24.dp))
         }

@@ -1,5 +1,9 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
+import pl.cashshare.ui.theme.popIn
+import pl.cashshare.ui.theme.animatedTotals
+import pl.cashshare.ui.theme.pressBounce
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -121,6 +125,7 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                 onClick = { onAddDebt(-1) },
                 icon = { Icon(Icons.Default.Add, null) },
                 text = { Text(stringResource(R.string.add_debt)) },
+                modifier = Modifier.pressBounce(0.9f),
             )
         },
     ) { padding ->
@@ -140,7 +145,7 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
             item {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp).popIn(),
                 ) {
                     Avatar(p.person.name, p.person.avatarPath, size = 112.dp, cookie = true)
                     Spacer(Modifier.height(12.dp))
@@ -152,12 +157,12 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                     Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                         LabeledValue(
                             stringResource(R.string.tab_i_owe),
-                            iOwe.remainingByCurrency().formatJoined(settings.currency),
+                            animatedTotals(iOwe.remainingByCurrency()).formatJoined(settings.currency),
                             MoneyColors.negative(),
                         )
                         LabeledValue(
                             stringResource(R.string.tab_owed_to_me),
-                            owedMe.remainingByCurrency().formatJoined(settings.currency),
+                            animatedTotals(owedMe.remainingByCurrency()).formatJoined(settings.currency),
                             MoneyColors.positive(),
                         )
                     }
@@ -227,7 +232,7 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
             onDetails = null,
             onConfirm = { currency, amount, date, note ->
                 payDir = null
-                scope.launch {
+                scope.launch(Dispatchers.Main.immediate) {
                     repo.payTowards(p.debts.filter { it.debt.direction == dir }, currency, amount, date.toEpochMillis(), note)
                 }
             },
@@ -237,12 +242,13 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
     if (confirmDelete && p != null) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
+            icon = { Icon(Icons.Default.Delete, null) },
             title = { Text(stringResource(R.string.delete_person)) },
             text = { Text(stringResource(R.string.delete_person_confirm, p.person.name)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
-                    scope.launch {
+                    scope.launch(Dispatchers.Main.immediate) {
                         repo.deletePerson(p.person)
                         onBack()
                     }
@@ -256,6 +262,7 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
         var phone by remember { mutableStateOf(p.person.phone.orEmpty()) }
         AlertDialog(
             onDismissRequest = { rename = false },
+            icon = { Icon(Icons.Default.Edit, null) },
             title = { Text(stringResource(R.string.edit_person)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -268,7 +275,7 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                     enabled = name.isNotBlank(),
                     onClick = {
                         rename = false
-                        scope.launch {
+                        scope.launch(Dispatchers.Main.immediate) {
                             repo.updatePerson(p.person.copy(name = name.trim(), phone = phone.trim().ifEmpty { null }))
                         }
                     },
@@ -285,7 +292,7 @@ fun DebtCard(d: DebtWithRepayments, onClick: () -> Unit, showPerson: String? = n
     ElevatedCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).pressBounce(),
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

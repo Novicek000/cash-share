@@ -1,5 +1,24 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.VolunteerActivism
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import pl.cashshare.ui.theme.animatedAmount
+import pl.cashshare.ui.theme.popIn
+import pl.cashshare.ui.theme.pressBounce
+import pl.cashshare.util.Receipts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -101,9 +120,31 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
     var showPay by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var confetti by remember { mutableIntStateOf(0) }
+    var confirmForgive by remember { mutableStateOf(false) }
+    var viewReceipt by remember { mutableStateOf(false) }
+    var pendingPhoto by rememberSaveable { mutableStateOf<String?>(null) }
     val fmt = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM) }
 
     val f = full
+    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val path = pendingPhoto ?: return@rememberLauncherForActivityResult
+        pendingPhoto = null
+        val debt = f?.debt ?: return@rememberLauncherForActivityResult
+        scope.launch(Dispatchers.Main.immediate) {
+            val saved = if (ok) Receipts.shrink(context, java.io.File(path)) else null
+            if (saved != null) repo.setReceipt(debt, saved) else java.io.File(path).delete()
+        }
+    }
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val debt = f?.debt ?: return@rememberLauncherForActivityResult
+        if (uri != null) scope.launch(Dispatchers.Main.immediate) { Receipts.import(context, uri)?.let { repo.setReceipt(debt, it) } }
+    }
+    fun capture() {
+        val (file, uri) = Receipts.newCaptureTarget(context)
+        pendingPhoto = file.absolutePath
+        runCatching { takePhoto.launch(uri) }.onFailure { pendingPhoto = null; file.delete() }
+    }
+    fun pick() = pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     Box(Modifier.fillMaxSize()) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
@@ -126,6 +167,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                         onClick = { showPay = true },
                         icon = { Icon(Icons.Default.Payments, null) },
                         text = { Text(stringResource(R.string.add_repayment)) },
+                        modifier = Modifier.pressBounce(0.9f),
                     )
                 }
             },
@@ -144,7 +186,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                             containerColor = if (owe) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
                         ),
                         shape = MaterialTheme.shapes.extraLarge,
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(16.dp).popIn(),
                     ) {
                         Column(Modifier.padding(24.dp)) {
                             Row(
@@ -161,7 +203,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                             Spacer(Modifier.height(16.dp))
                             Text(stringResource(R.string.remaining), style = MaterialTheme.typography.labelLarge)
                             Text(
-                                Money.format(d.remaining, debt.currency),
+                                Money.format(animatedAmount(d.remaining), debt.currency),
                                 style = MaterialTheme.typography.displayMedium,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -224,15 +266,56 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                                 Text(stringResource(R.string.remind))
                             }
                         }
+                        if (d.remaining > 0) {
+                            OutlinedButton(onClick = { confirmForgive = true }, modifier = Modifier.testTag("forgive")) {
+                                Icon(Icons.Default.VolunteerActivism, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.forgive))
+                            }
+                        }
                         if (debt.monthly) {
                             OutlinedButton(onClick = {
-                                scope.launch {
+                                scope.launch(Dispatchers.Main.immediate) {
                                     repo.saveDebt(debt.copy(endDate = if (debt.endDate == null) System.currentTimeMillis() else null))
                                 }
                             }) {
                                 Icon(if (debt.endDate == null) Icons.Default.EventBusy else Icons.Default.EventRepeat, null)
                                 Spacer(Modifier.width(8.dp))
                                 Text(stringResource(if (debt.endDate == null) R.string.end_subscription else R.string.resume_subscription))
+                            }
+                        }
+                    }
+                }
+                item { SectionTitle(stringResource(R.string.receipt)) }
+                item {
+                    val path = debt.receiptPath
+                    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (path != null) {
+                            ReceiptImage(
+                                path = path,
+                                maxSize = 900,
+                                modifier = Modifier.fillMaxWidth().height(200.dp).clip(MaterialTheme.shapes.large)
+                                    .clickable { viewReceipt = true }.popIn(),
+                                crop = true,
+                            )
+                        }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilledTonalButton(onClick = { capture() }) {
+                                Icon(Icons.Default.PhotoCamera, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(if (path == null) R.string.receipt_take else R.string.receipt_retake))
+                            }
+                            OutlinedButton(onClick = { pick() }) {
+                                Icon(Icons.Default.PhotoLibrary, null)
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(R.string.receipt_pick))
+                            }
+                            if (path != null) {
+                                TextButton(onClick = { scope.launch(Dispatchers.Main.immediate) { repo.setReceipt(debt, null) } }) {
+                                    Icon(Icons.Default.Delete, null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.receipt_remove))
+                                }
                             }
                         }
                     }
@@ -249,14 +332,26 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                 }
                 items(f.repayments.sortedByDescending { it.date }, key = { it.id }) { r ->
                     ListItem(
-                        headlineContent = { Text(Money.format(r.amountMinor, debt.currency), fontWeight = FontWeight.SemiBold) },
+                        modifier = Modifier.animateItem(),
+                        headlineContent = {
+                            Text(
+                                if (r.forgiven) stringResource(R.string.forgiven_value, Money.format(r.amountMinor, debt.currency))
+                                else Money.format(r.amountMinor, debt.currency),
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        },
                         supportingContent = {
                             Text(listOf(r.date.toLocalDate().format(fmt), r.note).filter { it.isNotBlank() }.joinToString(" · "))
                         },
-                        leadingContent = { Icon(Icons.Default.Payments, null, tint = MaterialTheme.colorScheme.primary) },
+                        leadingContent = {
+                            Icon(
+                                if (r.forgiven) Icons.Default.VolunteerActivism else Icons.Default.Payments, null,
+                                tint = if (r.forgiven) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                            )
+                        },
                         trailingContent = {
                             IconButton(onClick = {
-                                scope.launch {
+                                scope.launch(Dispatchers.Main.immediate) {
                                     repo.deleteRepayment(r)
                                     val res = snackbar.showSnackbar(
                                         message = context.getString(R.string.repayment_removed),
@@ -283,7 +378,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
             onDismiss = { showPay = false },
             onConfirm = { amount, date, note ->
                 showPay = false
-                scope.launch {
+                scope.launch(Dispatchers.Main.immediate) {
                     val id = repo.addRepayment(Repayment(debtId = f.debt.id, amountMinor = amount, date = date.toEpochMillis(), note = note))
                     if (amount >= d.remaining && d.remaining > 0) confetti++
                     val res = snackbar.showSnackbar(
@@ -299,15 +394,53 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
         )
     }
 
+    if (confirmForgive && f != null) {
+        val d = f.toDwr()
+        AlertDialog(
+            onDismissRequest = { confirmForgive = false },
+            icon = { Icon(Icons.Default.VolunteerActivism, null) },
+            title = { Text(stringResource(R.string.forgive_title)) },
+            text = { Text(stringResource(R.string.forgive_confirm, Money.format(d.remaining, f.debt.currency), f.person.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmForgive = false
+                    scope.launch(Dispatchers.Main.immediate) {
+                        val r = repo.forgive(d) ?: return@launch
+                        confetti++
+                        val res = snackbar.showSnackbar(
+                            message = context.getString(R.string.forgiven_done),
+                            actionLabel = context.getString(R.string.undo),
+                            duration = SnackbarDuration.Short,
+                        )
+                        if (res == SnackbarResult.ActionPerformed) repo.deleteRepayment(r)
+                    }
+                }, modifier = Modifier.testTag("confirm_forgive")) { Text(stringResource(R.string.forgive)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmForgive = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+
+    if (viewReceipt && f?.debt?.receiptPath != null) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { viewReceipt = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Box(Modifier.fillMaxSize().clickable { viewReceipt = false }, contentAlignment = Alignment.Center) {
+                ReceiptImage(path = f.debt.receiptPath, maxSize = 2000, modifier = Modifier.fillMaxSize().padding(8.dp), crop = false)
+            }
+        }
+    }
+
     if (confirmDelete && f != null) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
+            icon = { Icon(Icons.Default.Delete, null) },
             title = { Text(stringResource(R.string.delete_debt)) },
             text = { Text(stringResource(R.string.delete_debt_confirm, f.debt.title)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
-                    scope.launch {
+                    scope.launch(Dispatchers.Main.immediate) {
                         repo.deleteDebt(f.debt)
                         onBack()
                     }
@@ -315,6 +448,24 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+}
+
+@Composable
+private fun ReceiptImage(path: String, maxSize: Int, modifier: Modifier, crop: Boolean) {
+    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, path, maxSize) {
+        value = Receipts.load(path, maxSize)?.asImageBitmap()
+    }
+    val bmp = bitmap
+    if (bmp != null) {
+        Image(
+            bitmap = bmp,
+            contentDescription = stringResource(R.string.receipt),
+            contentScale = if (crop) ContentScale.Crop else ContentScale.Fit,
+            modifier = modifier,
+        )
+    } else {
+        Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh))
     }
 }
 

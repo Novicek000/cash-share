@@ -1,5 +1,21 @@
 package pl.cashshare.ui.screens
 
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.outlined.BrightnessAuto
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import pl.cashshare.util.AppLock
+import pl.cashshare.util.findActivity
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -68,12 +84,14 @@ fun SettingsScreen() {
     var pickCountry by remember { mutableStateOf(false) }
     var pickCurrency by remember { mutableStateOf(false) }
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
+    var pickTime by remember { mutableStateOf(false) }
+    val timeFmt = remember { java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT) }
 
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         repo.settings.setReminders(granted)
     }
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) scope.launch {
+        if (uri != null) scope.launch(Dispatchers.Main.immediate) {
             val ok = runCatching { repo.exportTo(uri) }.isSuccess
             Toast.makeText(context, if (ok) R.string.export_done else R.string.export_failed, Toast.LENGTH_SHORT).show()
         }
@@ -127,6 +145,56 @@ fun SettingsScreen() {
                     },
                 )
             }
+            item { SectionTitle(stringResource(R.string.settings_appearance)) }
+            item {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.theme)) },
+                    leadingContent = { Icon(Icons.Outlined.Palette, null) },
+                    supportingContent = {
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                            listOf(
+                                Triple(0, R.string.theme_system, Icons.Outlined.BrightnessAuto),
+                                Triple(1, R.string.theme_light, Icons.Outlined.LightMode),
+                                Triple(2, R.string.theme_dark, Icons.Outlined.DarkMode),
+                            ).forEachIndexed { i, (mode, label, icon) ->
+                                SegmentedButton(
+                                    selected = settings.themeMode == mode,
+                                    onClick = { repo.settings.setThemeMode(mode) },
+                                    shape = SegmentedButtonDefaults.itemShape(i, 3),
+                                    icon = { Icon(icon, null) },
+                                ) { Text(stringResource(label), maxLines = 1) }
+                            }
+                        }
+                    },
+                )
+            }
+            item { SectionTitle(stringResource(R.string.settings_security)) }
+            item {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.app_lock)) },
+                    supportingContent = { Text(stringResource(R.string.app_lock_desc)) },
+                    leadingContent = { Icon(Icons.Outlined.Fingerprint, null) },
+                    trailingContent = {
+                        Switch(
+                            checked = settings.lockEnabled,
+                            onCheckedChange = { on ->
+                                val activity = context.findActivity()
+                                when {
+                                    !on -> repo.settings.setLock(false)
+                                    activity == null || !AppLock.available(context) ->
+                                        Toast.makeText(context, R.string.app_lock_unavailable, Toast.LENGTH_LONG).show()
+                                    else -> AppLock.prompt(
+                                        activity,
+                                        context.getString(R.string.app_lock),
+                                        context.getString(R.string.unlock_desc),
+                                        onSuccess = { repo.settings.setLock(true) },
+                                    )
+                                }
+                            },
+                        )
+                    },
+                )
+            }
             item { SectionTitle(stringResource(R.string.settings_reminders)) }
             item {
                 ListItem(
@@ -146,6 +214,16 @@ fun SettingsScreen() {
                             },
                         )
                     },
+                )
+            }
+            item {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.reminder_time)) },
+                    supportingContent = {
+                        Text(java.time.LocalTime.of(settings.reminderHour, settings.reminderMinute).format(timeFmt))
+                    },
+                    leadingContent = { Icon(Icons.Outlined.Schedule, null) },
+                    modifier = Modifier.clickable(enabled = settings.remindersEnabled) { pickTime = true },
                 )
             }
             item { SectionTitle(stringResource(R.string.settings_backup)) }
@@ -184,14 +262,14 @@ fun SettingsScreen() {
                     modifier = Modifier.clickable {
                         val u = update
                         if (u != null) {
-                            scope.launch {
+                            scope.launch(Dispatchers.Main.immediate) {
                                 val f = Updates.download(context, u)
                                 if (f != null) Updates.install(context, f)
                                 else runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.pageUrl))) }
                             }
                         } else if (!checking) {
                             checking = true
-                            scope.launch {
+                            scope.launch(Dispatchers.Main.immediate) {
                                 val found = Updates.check(context, force = true)
                                 checking = false
                                 if (found == null) {
@@ -212,6 +290,27 @@ fun SettingsScreen() {
         }
     }
 
+    if (pickTime) {
+        val state = rememberTimePickerState(
+            initialHour = settings.reminderHour,
+            initialMinute = settings.reminderMinute,
+            is24Hour = android.text.format.DateFormat.is24HourFormat(context),
+        )
+        AlertDialog(
+            onDismissRequest = { pickTime = false },
+            title = { Text(stringResource(R.string.reminder_time)) },
+            text = { TimePicker(state = state) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickTime = false
+                    repo.settings.setReminderTime(state.hour, state.minute)
+                    ReminderWorker.schedule(context, replace = true)
+                }) { Text(stringResource(R.string.ok)) }
+            },
+            dismissButton = { TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+
     if (pickCountry) {
         val items = remember { countryItems() }
         SearchListDialog(
@@ -223,7 +322,7 @@ fun SettingsScreen() {
                 repo.settings.setCountry(code)
                 Money.currencyForCountry(code)?.let { repo.settings.setCurrency(it) }
                 pickCountry = false
-                scope.launch { repo.refreshWidgets() }
+                scope.launch(Dispatchers.Main.immediate) { repo.refreshWidgets() }
             },
         )
     }
@@ -237,19 +336,20 @@ fun SettingsScreen() {
             onSelect = {
                 repo.settings.setCurrency(it)
                 pickCurrency = false
-                scope.launch { repo.refreshWidgets() }
+                scope.launch(Dispatchers.Main.immediate) { repo.refreshWidgets() }
             },
         )
     }
     pendingImport?.let { uri ->
         AlertDialog(
             onDismissRequest = { pendingImport = null },
+            icon = { Icon(Icons.Outlined.Download, null) },
             title = { Text(stringResource(R.string.import_json)) },
             text = { Text(stringResource(R.string.import_confirm)) },
             confirmButton = {
                 TextButton(onClick = {
                     pendingImport = null
-                    scope.launch {
+                    scope.launch(Dispatchers.Main.immediate) {
                         val result = runCatching { repo.importFrom(uri) }
                         val msg = result.fold(
                             onSuccess = { context.getString(R.string.import_done, it) },
