@@ -143,7 +143,7 @@
     <string name="show_details">Podrobnosti</string>
     <string name="confirm">Potvrdit</string>
     <string name="update_available_title">Je dostupná verze %1$s</string>
-    <string name="update_available_text">Klepni pro stažení a instalaci</string>
+    <string name="update_available_text">Klepni pro instalaci aktualizace</string>
     <string name="download">Stáhnout</string>
     <string name="check_updates">Zkontrolovat aktualizace</string>
     <string name="check_updates_desc">Kontroluje se automaticky jednou denně</string>
@@ -154,6 +154,8 @@
     <string name="person_name">Jméno</string>
     <string name="need_person">Pro uložení zadej jméno</string>
     <string name="need_items">Každá položka potřebuje popis a částku</string>
+    <string name="install">Instalovat</string>
+    <string name="downloading">Stahování…</string>
     <plurals name="debts_count">
         <item quantity="one">%d dluh</item>
         <item quantity="few">%d dluhy</item>

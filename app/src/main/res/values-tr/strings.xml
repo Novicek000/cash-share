@@ -143,7 +143,7 @@
     <string name="show_details">Ayrıntılar</string>
     <string name="confirm">Onayla</string>
     <string name="update_available_title">Sürüm %1$s mevcut</string>
-    <string name="update_available_text">İndirip yüklemek için dokun</string>
+    <string name="update_available_text">Güncellemeyi yüklemek için dokun</string>
     <string name="download">İndir</string>
     <string name="check_updates">Güncellemeleri denetle</string>
     <string name="check_updates_desc">Günde bir kez otomatik denetlenir</string>
@@ -154,6 +154,8 @@
     <string name="person_name">Ad</string>
     <string name="need_person">Kaydetmek için bir ad gir</string>
     <string name="need_items">Her kalemin açıklaması ve tutarı olmalı</string>
+    <string name="install">Yükle</string>
+    <string name="downloading">İndiriliyor…</string>
     <plurals name="debts_count">
         <item quantity="one">%d borç</item>
         <item quantity="other">%d borç</item>

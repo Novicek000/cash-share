@@ -25,7 +25,8 @@
   - large: a full list with progress bars.
   - Tap the header to switch between "I owe" and "Owed to me".
 - **Backup**: export everything to a JSON file and restore it later.
-- **Automatic update check**: once a day the app checks this repository's latest release and offers to download a newer APK.
+- **Automatic updates**: once a day the app checks this repository's latest release; when a newer version exists it downloads the APK and opens the installer.
+- **Weekly cache cleanup**: the app clears its cache once a week.
 - **Material You**: dynamic colors from your wallpaper (Android 12+), dark mode, expressive motion and shapes.
 - **Languages**: English, Polish, German, Spanish, French, Italian, Portuguese, Ukrainian, Turkish, Czech, Chinese (Simplified), Japanese and Hindi. On Android 13+ the language can be changed per app in system settings.
 
@@ -37,7 +38,18 @@
 
 Download the APK from the [latest release](https://github.com/Novicek000/cash-share/releases/latest) and install it on your phone (allow installing from unknown sources when asked).
 
-Every push to `main` also publishes a fresh test build as the [`latest-build`](https://github.com/Novicek000/cash-share/releases/tag/latest-build) pre-release. When `versionName` in `app/build.gradle.kts` changes and reaches `main`, a new versioned release (e.g. `v1.0.1`) is published automatically.
+When `versionName` in `app/build.gradle.kts` changes and reaches `main`, a new versioned release (e.g. `v1.0.3`) is published automatically. The app checks for new releases once a day, downloads the APK and opens the installer.
+
+### Signing
+
+All releases are signed with the same key, so updates install over the previous version. The key is provided to GitHub Actions through repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| `SIGNING_KEYSTORE_BASE64` | the keystore file (`.jks`), base64-encoded |
+| `SIGNING_PASSWORD` | the keystore and key password (alias `cashshare`) |
+
+Without these secrets the workflow still builds an APK, but refuses to publish a release. Versions 1.0.0–1.0.2 were signed with throwaway debug keys, so updating from them requires uninstalling once.
 
 ## Building locally
 

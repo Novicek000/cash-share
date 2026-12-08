@@ -184,7 +184,11 @@ fun SettingsScreen() {
                     modifier = Modifier.clickable {
                         val u = update
                         if (u != null) {
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.apkUrl))) }
+                            scope.launch {
+                                val f = Updates.download(context, u)
+                                if (f != null) Updates.install(context, f)
+                                else runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.pageUrl))) }
+                            }
                         } else if (!checking) {
                             checking = true
                             scope.launch {

@@ -143,7 +143,7 @@
     <string name="show_details">Szczegóły</string>
     <string name="confirm">Potwierdź</string>
     <string name="update_available_title">Dostępna wersja %1$s</string>
-    <string name="update_available_text">Kliknij, aby pobrać i zainstalować aktualizację</string>
+    <string name="update_available_text">Kliknij, aby zainstalować aktualizację</string>
     <string name="download">Pobierz</string>
     <string name="check_updates">Sprawdź aktualizacje</string>
     <string name="check_updates_desc">Sprawdzane automatycznie raz dziennie</string>
@@ -154,6 +154,8 @@
     <string name="person_name">Imię lub nazwa</string>
     <string name="need_person">Wpisz imię osoby, żeby zapisać</string>
     <string name="need_items">Każda pozycja potrzebuje opisu i kwoty</string>
+    <string name="install">Zainstaluj</string>
+    <string name="downloading">Pobieranie…</string>
     <plurals name="debts_count">
         <item quantity="one">%d dług</item>
         <item quantity="few">%d długi</item>

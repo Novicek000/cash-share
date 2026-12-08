@@ -143,7 +143,7 @@
     <string name="show_details">詳細</string>
     <string name="confirm">確定</string>
     <string name="update_available_title">バージョン %1$s があります</string>
-    <string name="update_available_text">タップしてダウンロード・インストール</string>
+    <string name="update_available_text">タップしてアップデートをインストール</string>
     <string name="download">ダウンロード</string>
     <string name="check_updates">アップデートを確認</string>
     <string name="check_updates_desc">1日1回自動で確認します</string>
@@ -154,6 +154,8 @@
     <string name="person_name">名前</string>
     <string name="need_person">保存するには名前を入力</string>
     <string name="need_items">各項目に内容と金額が必要です</string>
+    <string name="install">インストール</string>
+    <string name="downloading">ダウンロード中…</string>
     <plurals name="debts_count">
         <item quantity="other">%d 件</item>
     </plurals>

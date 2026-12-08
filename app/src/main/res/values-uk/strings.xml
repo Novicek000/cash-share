@@ -143,7 +143,7 @@
     <string name="show_details">Деталі</string>
     <string name="confirm">Підтвердити</string>
     <string name="update_available_title">Доступна версія %1$s</string>
-    <string name="update_available_text">Натисни, щоб завантажити й встановити</string>
+    <string name="update_available_text">Натисни, щоб встановити оновлення</string>
     <string name="download">Завантажити</string>
     <string name="check_updates">Перевірити оновлення</string>
     <string name="check_updates_desc">Перевіряється автоматично раз на день</string>
@@ -154,6 +154,8 @@
     <string name="person_name">Ім\'я або назва</string>
     <string name="need_person">Введи ім\'я, щоб зберегти</string>
     <string name="need_items">Кожна позиція потребує опису та суми</string>
+    <string name="install">Встановити</string>
+    <string name="downloading">Завантаження…</string>
     <plurals name="debts_count">
         <item quantity="one">%d борг</item>
         <item quantity="few">%d борги</item>

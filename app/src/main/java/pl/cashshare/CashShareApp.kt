@@ -5,6 +5,7 @@ import android.content.Context
 import pl.cashshare.data.AppDatabase
 import pl.cashshare.data.Repository
 import pl.cashshare.data.SettingsStore
+import pl.cashshare.work.CacheCleanupWorker
 import pl.cashshare.work.Notifications
 import pl.cashshare.work.ReminderWorker
 
@@ -17,6 +18,7 @@ class CashShareApp : Application() {
         repository = Repository(this, AppDatabase.get(this), SettingsStore(this))
         Notifications.createChannel(this)
         ReminderWorker.schedule(this)
+        CacheCleanupWorker.schedule(this)
     }
 }
 

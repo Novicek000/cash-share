@@ -27,8 +27,9 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val repo = ctx.repository
         repo.refreshWidgets()
         Updates.check(ctx)?.let { info ->
+            val apk = Updates.download(ctx, info)
             if (Updates.shouldNotify(ctx, info.version)) {
-                Notifications.showUpdate(ctx, info)
+                Notifications.showUpdate(ctx, info, apk)
             }
         }
         if (!repo.settings.current.remindersEnabled) return Result.success()

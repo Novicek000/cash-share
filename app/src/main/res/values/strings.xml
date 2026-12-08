@@ -145,7 +145,7 @@
     <string name="show_details">Details</string>
     <string name="confirm">Confirm</string>
     <string name="update_available_title">Version %1$s is available</string>
-    <string name="update_available_text">Tap to download and install the update</string>
+    <string name="update_available_text">Tap to install the update</string>
     <string name="download">Download</string>
     <string name="check_updates">Check for updates</string>
     <string name="check_updates_desc">Checked automatically once a day</string>
@@ -156,6 +156,8 @@
     <string name="person_name">Name</string>
     <string name="need_person">Enter a person\'s name to save</string>
     <string name="need_items">Each item needs a description and an amount</string>
+    <string name="install">Install</string>
+    <string name="downloading">Downloading…</string>
     <plurals name="debts_count">
         <item quantity="one">%d debt</item>
         <item quantity="other">%d debts</item>

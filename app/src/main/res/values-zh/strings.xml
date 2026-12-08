@@ -143,7 +143,7 @@
     <string name="show_details">详情</string>
     <string name="confirm">确认</string>
     <string name="update_available_title">有新版本 %1$s</string>
-    <string name="update_available_text">点按下载并安装更新</string>
+    <string name="update_available_text">点按安装更新</string>
     <string name="download">下载</string>
     <string name="check_updates">检查更新</string>
     <string name="check_updates_desc">每天自动检查一次</string>
@@ -154,6 +154,8 @@
     <string name="person_name">姓名</string>
     <string name="need_person">请输入姓名后保存</string>
     <string name="need_items">每个项目都需要说明和金额</string>
+    <string name="install">安装</string>
+    <string name="downloading">正在下载…</string>
     <plurals name="debts_count">
         <item quantity="other">%d 笔债务</item>
     </plurals>
