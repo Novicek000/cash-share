@@ -43,6 +43,9 @@ interface CashDao {
     @Query("SELECT * FROM debts WHERE id = :id")
     suspend fun debt(id: Long): Debt?
 
+    @Query("SELECT * FROM debts WHERE groupId = :groupId ORDER BY id")
+    suspend fun debtsInGroup(groupId: String): List<Debt>
+
     @Insert
     suspend fun insertPerson(person: Person): Long
 

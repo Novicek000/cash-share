@@ -15,6 +15,10 @@
     <string name="empty_owed">目前没有人欠你钱。</string>
     <string name="back">返回</string>
     <string name="edit">编辑</string>
+    <string name="delete_entry_title">删除条目？</string>
+    <string name="delete_entry_confirm">确定删除“%1$s”及其所有债务吗？</string>
+    <string name="deleted_name">已删除 %1$s</string>
+    <string name="restore_deleted">恢复最近删除</string>
     <string name="delete">删除</string>
     <string name="save">保存</string>
     <string name="cancel">取消</string>

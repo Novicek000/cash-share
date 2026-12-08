@@ -19,6 +19,7 @@ class Repository(private val context: Context, private val db: AppDatabase, val 
     fun person(id: Long): Flow<PersonWithDebts?> = dao.personWithDebts(id)
     fun debt(id: Long): Flow<DebtFull?> = dao.debtFull(id)
     suspend fun debtOnce(id: Long): Debt? = dao.debt(id)
+    suspend fun groupOnce(groupId: String): List<Debt> = dao.debtsInGroup(groupId)
     suspend fun personOnce(id: Long): Person? = dao.person(id)
     suspend fun allDebtsOnce(): List<DebtFull> = dao.allDebtsFullOnce()
 
@@ -67,6 +68,50 @@ class Repository(private val context: Context, private val db: AppDatabase, val 
         }
         refreshWidgets()
         return created
+    }
+
+    /** Everything removed by [deleteDebts], so it can be restored. */
+    data class Removed(val people: List<Person>, val debts: List<Debt>, val repayments: List<Repayment>)
+
+    /**
+     * Deletes the given debts (with their repayments). People left with no debts at all are removed too.
+     * Returns a snapshot for [restore].
+     */
+    suspend fun deleteDebts(debts: List<DebtWithRepayments>): Removed {
+        val ids = debts.map { it.debt.id }.toSet()
+        val personIds = debts.map { it.debt.personId }.toSet()
+        val allDebts = dao.allDebts()
+        val orphaned = personIds.filter { pid -> allDebts.none { it.personId == pid && it.id !in ids } }
+        val people = orphaned.mapNotNull { dao.person(it) }
+        val removed = Removed(people, debts.map { it.debt }, debts.flatMap { it.repayments })
+        db.withTransaction {
+            debts.forEach { dao.deleteDebt(it.debt) }
+            people.forEach { dao.deletePerson(it) }
+        }
+        refreshWidgets()
+        return removed
+    }
+
+    suspend fun restore(removed: Removed) {
+        db.withTransaction {
+            dao.insertPeople(removed.people)
+            dao.insertDebts(removed.debts)
+            dao.insertRepayments(removed.repayments)
+        }
+        refreshWidgets()
+    }
+
+    /**
+     * Saves a debt shared by several people: updates existing rows (keeping their repayments),
+     * inserts new person/item combinations and deletes rows that were removed.
+     */
+    suspend fun saveGroup(existing: List<Debt>, wanted: List<Debt>) {
+        db.withTransaction {
+            val keep = wanted.filter { it.id != 0L }.map { it.id }.toSet()
+            existing.filter { it.id !in keep }.forEach { dao.deleteDebt(it) }
+            wanted.forEach { if (it.id == 0L) dao.insertDebt(it) else dao.updateDebt(it) }
+        }
+        refreshWidgets()
     }
 
     suspend fun deleteRepayments(items: List<Repayment>) {

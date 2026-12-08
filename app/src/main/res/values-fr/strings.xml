@@ -15,6 +15,10 @@
     <string name="empty_owed">Personne ne vous doit d\'argent pour l\'instant.</string>
     <string name="back">Retour</string>
     <string name="edit">Modifier</string>
+    <string name="delete_entry_title">Supprimer l\'entrée ?</string>
+    <string name="delete_entry_confirm">Voulez-vous vraiment supprimer « %1$s » et toutes ses dettes ?</string>
+    <string name="deleted_name">%1$s supprimé</string>
+    <string name="restore_deleted">Restaurer le dernier supprimé</string>
     <string name="delete">Supprimer</string>
     <string name="save">Enregistrer</string>
     <string name="cancel">Annuler</string>

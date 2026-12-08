@@ -15,6 +15,10 @@
     <string name="empty_owed">Зараз ніхто тобі не винен.</string>
     <string name="back">Назад</string>
     <string name="edit">Редагувати</string>
+    <string name="delete_entry_title">Видалити запис?</string>
+    <string name="delete_entry_confirm">Справді видалити «%1$s» з усіма боргами?</string>
+    <string name="deleted_name">Видалено %1$s</string>
+    <string name="restore_deleted">Відновити видалене</string>
     <string name="delete">Видалити</string>
     <string name="save">Зберегти</string>
     <string name="cancel">Скасувати</string>

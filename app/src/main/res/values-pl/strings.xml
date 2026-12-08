@@ -15,6 +15,10 @@
     <string name="empty_owed">Nikt nie jest Ci teraz nic winny.</string>
     <string name="back">Wstecz</string>
     <string name="edit">Edytuj</string>
+    <string name="delete_entry_title">Usunąć pozycję?</string>
+    <string name="delete_entry_confirm">Czy na pewno usunąć „%1$s” ze wszystkimi długami?</string>
+    <string name="deleted_name">Usunięto %1$s</string>
+    <string name="restore_deleted">Przywróć ostatnio usunięte</string>
     <string name="delete">Usuń</string>
     <string name="save">Zapisz</string>
     <string name="cancel">Anuluj</string>

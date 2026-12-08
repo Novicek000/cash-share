@@ -15,6 +15,10 @@
     <string name="empty_owed">今は誰もあなたに借りていません。</string>
     <string name="back">戻る</string>
     <string name="edit">編集</string>
+    <string name="delete_entry_title">項目を削除しますか？</string>
+    <string name="delete_entry_confirm">「%1$s」とすべての借りを削除しますか？</string>
+    <string name="deleted_name">%1$sを削除しました</string>
+    <string name="restore_deleted">最後に削除した項目を復元</string>
     <string name="delete">削除</string>
     <string name="save">保存</string>
     <string name="cancel">キャンセル</string>

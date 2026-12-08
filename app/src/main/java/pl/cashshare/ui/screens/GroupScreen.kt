@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
@@ -76,7 +77,7 @@ import pl.cashshare.ui.components.SectionTitle
 import pl.cashshare.util.Remind
 
 @Composable
-fun GroupScreen(groupId: String, onBack: () -> Unit, onOpenDebt: (Long) -> Unit, onOpenPerson: (Long) -> Unit) {
+fun GroupScreen(groupId: String, onEdit: (String) -> Unit, onBack: () -> Unit, onOpenDebt: (Long) -> Unit, onOpenPerson: (Long) -> Unit) {
     val context = LocalContext.current
     val repo = context.repository
     val people by repo.peopleWithDebts.collectAsStateWithLifecycle(initialValue = null)
@@ -98,6 +99,7 @@ fun GroupScreen(groupId: String, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                     },
                     actions = {
+                        IconButton(onClick = { onEdit(groupId) }) { Icon(Icons.Default.Edit, stringResource(R.string.edit)) }
                         IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, stringResource(R.string.delete)) }
                     },
                 )

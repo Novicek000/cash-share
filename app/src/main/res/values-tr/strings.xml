@@ -15,6 +15,10 @@
     <string name="empty_owed">Şu anda kimse sana borçlu değil.</string>
     <string name="back">Geri</string>
     <string name="edit">Düzenle</string>
+    <string name="delete_entry_title">Kayıt silinsin mi?</string>
+    <string name="delete_entry_confirm">\"%1$s\" tüm borçlarıyla silinsin mi?</string>
+    <string name="deleted_name">%1$s silindi</string>
+    <string name="restore_deleted">Son sileneni geri yükle</string>
     <string name="delete">Sil</string>
     <string name="save">Kaydet</string>
     <string name="cancel">İptal</string>

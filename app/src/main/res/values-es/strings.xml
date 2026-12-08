@@ -15,6 +15,10 @@
     <string name="empty_owed">Ahora nadie te debe dinero.</string>
     <string name="back">Atrás</string>
     <string name="edit">Editar</string>
+    <string name="delete_entry_title">¿Eliminar entrada?</string>
+    <string name="delete_entry_confirm">¿Seguro que quieres eliminar «%1$s» con todas sus deudas?</string>
+    <string name="deleted_name">%1$s eliminado</string>
+    <string name="restore_deleted">Restaurar lo último eliminado</string>
     <string name="delete">Eliminar</string>
     <string name="save">Guardar</string>
     <string name="cancel">Cancelar</string>

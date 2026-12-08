@@ -15,6 +15,10 @@
     <string name="empty_owed">Teď ti nikdo nic nedluží.</string>
     <string name="back">Zpět</string>
     <string name="edit">Upravit</string>
+    <string name="delete_entry_title">Smazat položku?</string>
+    <string name="delete_entry_confirm">Opravdu smazat „%1$s“ se všemi dluhy?</string>
+    <string name="deleted_name">Smazáno: %1$s</string>
+    <string name="restore_deleted">Obnovit naposledy smazané</string>
     <string name="delete">Smazat</string>
     <string name="save">Uložit</string>
     <string name="cancel">Zrušit</string>

@@ -48,6 +48,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.testTag
+import pl.cashshare.ui.components.SwipeActionsBox
 import pl.cashshare.data.Entry
 import pl.cashshare.data.nextInstalment
 import pl.cashshare.data.Person
@@ -88,12 +94,20 @@ import pl.cashshare.ui.components.EmptyState
 import pl.cashshare.ui.theme.MoneyColors
 
 @Composable
-fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAddDebt: (Int) -> Unit, onOpenArchive: () -> Unit) {
+fun HomeScreen(
+    onOpenPerson: (Long) -> Unit,
+    onOpenGroup: (String) -> Unit,
+    onAddDebt: (Int) -> Unit,
+    onOpenArchive: () -> Unit,
+    onEditDebt: (Long) -> Unit,
+    onEditGroup: (String) -> Unit,
+) {
     val repo = LocalContext.current.repository
     val people by repo.peopleWithDebts.collectAsStateWithLifecycle(initialValue = emptyList())
     val settings by repo.settings.state.collectAsStateWithLifecycle()
     var direction by rememberSaveable { mutableIntStateOf(Direction.I_OWE) }
     var payFor by remember { mutableStateOf<Long?>(null) }
+    var toDelete by remember { mutableStateOf<Entry?>(null) }
     var confetti by remember { mutableIntStateOf(0) }
     val snackbar = remember { SnackbarHostState() }
     val update by Updates.available.collectAsStateWithLifecycle()
@@ -124,6 +138,7 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAd
                 onClick = { onAddDebt(direction) },
                 icon = { Icon(Icons.Default.Add, null) },
                 text = { Text(stringResource(R.string.add_debt)) },
+                modifier = Modifier.testTag("add_debt"),
             )
         },
     ) { padding ->
@@ -202,18 +217,66 @@ fun HomeScreen(onOpenPerson: (Long) -> Unit, onOpenGroup: (String) -> Unit, onAd
                 }
             }
             items(rows, key = { it.key }) { entry ->
-                when (entry) {
-                    is Entry.PersonEntry -> PersonCard(
-                        entry.person, entry.debts, settings.currency, direction,
-                        onClick = { payFor = entry.person.id },
-                        onDetails = { onOpenPerson(entry.person.id) },
-                    )
-                    is Entry.GroupEntry -> GroupCard(entry, settings.currency, direction, onClick = { onOpenGroup(entry.groupId) })
+                SwipeActionsBox(
+                    tag = entry.key,
+                    onEdit = {
+                        when (entry) {
+                            is Entry.GroupEntry -> onEditGroup(entry.groupId)
+                            is Entry.PersonEntry ->
+                                if (entry.debts.size == 1) onEditDebt(entry.debts.first().debt.id) else onOpenPerson(entry.person.id)
+                        }
+                    },
+                    onDelete = { toDelete = entry },
+                    modifier = Modifier.animateItem(),
+                ) {
+                    when (entry) {
+                        is Entry.PersonEntry -> PersonCard(
+                            entry.person, entry.debts, settings.currency, direction,
+                            onClick = { payFor = entry.person.id },
+                            onDetails = { onOpenPerson(entry.person.id) },
+                        )
+                        is Entry.GroupEntry -> GroupCard(entry, settings.currency, direction, onClick = { onOpenGroup(entry.groupId) })
+                    }
                 }
             }
         }
     }
     Confetti(confetti)
+    }
+
+    toDelete?.let { entry ->
+        val name = when (entry) {
+            is Entry.PersonEntry -> entry.person.name
+            is Entry.GroupEntry -> entry.title
+        }
+        AlertDialog(
+            onDismissRequest = { toDelete = null },
+            icon = { Icon(Icons.Default.Delete, null) },
+            title = { Text(stringResource(R.string.delete_entry_title)) },
+            text = { Text(stringResource(R.string.delete_entry_confirm, name)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        toDelete = null
+                        scope.launch {
+                            val removed = repo.deleteDebts(entry.debts)
+                            snackbar.currentSnackbarData?.dismiss()
+                            val res = withTimeoutOrNull(10_000) {
+                                snackbar.showSnackbar(
+                                    message = context.getString(R.string.deleted_name, name),
+                                    actionLabel = context.getString(R.string.restore_deleted),
+                                    duration = SnackbarDuration.Indefinite,
+                                )
+                            }
+                            if (res == null) snackbar.currentSnackbarData?.dismiss()
+                            if (res == SnackbarResult.ActionPerformed) repo.restore(removed)
+                        }
+                    },
+                    modifier = Modifier.testTag("confirm_delete"),
+                ) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = { TextButton(onClick = { toDelete = null }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 
     val payPerson = rows.filterIsInstance<Entry.PersonEntry>().firstOrNull { it.person.id == payFor }

@@ -54,13 +54,13 @@ object Routes {
     const val PERSON = "person/{id}"
     const val DEBT = "debt/{id}"
     const val GROUP = "group/{gid}"
-    const val EDIT = "edit?debtId={debtId}&personId={personId}&direction={direction}"
+    const val EDIT = "edit?debtId={debtId}&personId={personId}&direction={direction}&groupId={groupId}"
 
     fun person(id: Long) = "person/$id"
     fun debt(id: Long) = "debt/$id"
     fun group(gid: String) = "group/$gid"
-    fun edit(debtId: Long = 0, personId: Long = 0, direction: Int = -1) =
-        "edit?debtId=$debtId&personId=$personId&direction=$direction"
+    fun edit(debtId: Long = 0, personId: Long = 0, direction: Int = -1, groupId: String? = null) =
+        "edit?debtId=$debtId&personId=$personId&direction=$direction" + (groupId?.let { "&groupId=$it" } ?: "")
 }
 
 private data class TopLevel(val route: String, val label: Int, val icon: ImageVector, val selectedIcon: ImageVector)
@@ -133,6 +133,8 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
                         onOpenPerson = { nav.navigate(Routes.person(it)) },
                         onOpenGroup = { nav.navigate(Routes.group(it)) },
                         onAddDebt = { dir -> nav.navigate(Routes.edit(direction = dir)) },
+                        onEditDebt = { nav.navigate(Routes.edit(debtId = it)) },
+                        onEditGroup = { nav.navigate(Routes.edit(groupId = it)) },
                         onOpenArchive = { nav.navigate(Routes.ARCHIVE) },
                     )
                 }
@@ -148,6 +150,7 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
                 composable(Routes.GROUP, arguments = listOf(navArgument("gid") { type = NavType.StringType })) { entry ->
                     GroupScreen(
                         groupId = entry.arguments?.getString("gid").orEmpty(),
+                        onEdit = { nav.navigate(Routes.edit(groupId = it)) },
                         onBack = { nav.popBackStack() },
                         onOpenDebt = { nav.navigate(Routes.debt(it)) },
                         onOpenPerson = { nav.navigate(Routes.person(it)) },
@@ -177,6 +180,7 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
                         navArgument("debtId") { type = NavType.LongType; defaultValue = 0L },
                         navArgument("personId") { type = NavType.LongType; defaultValue = 0L },
                         navArgument("direction") { type = NavType.IntType; defaultValue = -1 },
+                        navArgument("groupId") { type = NavType.StringType; nullable = true; defaultValue = null },
                     ),
                 ) { entry ->
                     val args = entry.arguments
@@ -185,6 +189,7 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
                         initialPersonId = args?.getLong("personId") ?: 0L,
                         initialDirection = args?.getInt("direction") ?: -1,
                         onBack = { nav.popBackStack() },
+                        groupId = args?.getString("groupId"),
                     )
                 }
             }
