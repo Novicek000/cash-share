@@ -79,16 +79,22 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
     companion object {
         private const val NAME = "daily-reminders"
 
-        fun schedule(context: Context) {
+        /** Schedules the daily run at the time chosen in Settings. [replace] re-plans after the time was changed. */
+        fun schedule(context: Context, replace: Boolean = false) {
+            val s = context.repository.settings.current
             val now = LocalDateTime.now()
-            var next = now.toLocalDate().atTime(9, 0)
+            var next = now.toLocalDate().atTime(s.reminderHour, s.reminderMinute)
             if (!next.isAfter(now)) next = next.plusDays(1)
             val delay = Duration.between(now, next).toMinutes()
             val request = PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.DAYS)
                 .setInitialDelay(delay, TimeUnit.MINUTES)
                 .build()
             WorkManager.getInstance(context)
-                .enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, request)
+                .enqueueUniquePeriodicWork(
+                    NAME,
+                    if (replace) ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE else ExistingPeriodicWorkPolicy.KEEP,
+                    request,
+                )
         }
 
         fun runNow(context: Context) {

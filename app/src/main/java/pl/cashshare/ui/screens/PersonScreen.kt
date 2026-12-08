@@ -1,5 +1,6 @@
 package pl.cashshare.ui.screens
 
+import pl.cashshare.ui.theme.pressBounce
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -285,7 +286,7 @@ fun DebtCard(d: DebtWithRepayments, onClick: () -> Unit, showPerson: String? = n
     ElevatedCard(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).pressBounce(),
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

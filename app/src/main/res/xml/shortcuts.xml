@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add_owed"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_owed"
+        android:shortcutShortLabel="@string/shortcut_owed_short"
+        android:shortcutLongLabel="@string/shortcut_owed_long">
+        <intent
+            android:action="pl.cashshare.action.ADD_OWED"
+            android:targetPackage="pl.cashshare"
+            android:targetClass="pl.cashshare.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="add_i_owe"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_owe"
+        android:shortcutShortLabel="@string/shortcut_owe_short"
+        android:shortcutLongLabel="@string/shortcut_owe_long">
+        <intent
+            android:action="pl.cashshare.action.ADD_I_OWE"
+            android:targetPackage="pl.cashshare"
+            android:targetClass="pl.cashshare.MainActivity" />
+    </shortcut>
+</shortcuts>

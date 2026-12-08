@@ -11,6 +11,11 @@ data class AppSettings(
     val country: String,
     val currency: String,
     val remindersEnabled: Boolean,
+    val reminderHour: Int = 9,
+    val reminderMinute: Int = 0,
+    /** 0 = follow system, 1 = light, 2 = dark. */
+    val themeMode: Int = 0,
+    val lockEnabled: Boolean = false,
 )
 
 class SettingsStore(context: Context) {
@@ -27,6 +32,10 @@ class SettingsStore(context: Context) {
             country = prefs.getString(KEY_COUNTRY, null) ?: defaultCountry,
             currency = prefs.getString(KEY_CURRENCY, null) ?: Money.currencyForCountry(defaultCountry) ?: "PLN",
             remindersEnabled = prefs.getBoolean(KEY_REMINDERS, true),
+            reminderHour = prefs.getInt(KEY_REMINDER_HOUR, 9),
+            reminderMinute = prefs.getInt(KEY_REMINDER_MINUTE, 0),
+            themeMode = prefs.getInt(KEY_THEME, 0),
+            lockEnabled = prefs.getBoolean(KEY_LOCK, false),
         )
     }
 
@@ -51,6 +60,21 @@ class SettingsStore(context: Context) {
         _state.value = read()
     }
 
+    fun setReminderTime(hour: Int, minute: Int) {
+        prefs.edit().putInt(KEY_REMINDER_HOUR, hour).putInt(KEY_REMINDER_MINUTE, minute).apply()
+        _state.value = read()
+    }
+
+    fun setThemeMode(mode: Int) {
+        prefs.edit().putInt(KEY_THEME, mode).apply()
+        _state.value = read()
+    }
+
+    fun setLock(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_LOCK, enabled).apply()
+        _state.value = read()
+    }
+
     /** Returns true if this key was not marked before (and marks it). Used to avoid duplicate notifications. */
     fun markNotified(key: String): Boolean {
         val set = prefs.getStringSet(KEY_NOTIFIED, emptySet()).orEmpty()
@@ -66,5 +90,9 @@ class SettingsStore(context: Context) {
         private const val KEY_CURRENCY = "currency"
         private const val KEY_REMINDERS = "reminders"
         private const val KEY_NOTIFIED = "notified"
+        private const val KEY_REMINDER_HOUR = "reminder_hour"
+        private const val KEY_REMINDER_MINUTE = "reminder_minute"
+        private const val KEY_THEME = "theme_mode"
+        private const val KEY_LOCK = "app_lock"
     }
 }

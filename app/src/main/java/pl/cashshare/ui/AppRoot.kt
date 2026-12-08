@@ -43,6 +43,7 @@ import pl.cashshare.ui.screens.HomeScreen
 import pl.cashshare.ui.screens.OnboardingScreen
 import pl.cashshare.ui.screens.PersonScreen
 import pl.cashshare.ui.screens.SettingsScreen
+import pl.cashshare.ui.screens.StatsScreen
 import pl.cashshare.ui.screens.SummaryScreen
 
 object Routes {
@@ -51,6 +52,7 @@ object Routes {
     const val SUMMARY = "summary"
     const val SETTINGS = "settings"
     const val ARCHIVE = "archive"
+    const val STATS = "stats"
     const val PERSON = "person/{id}"
     const val DEBT = "debt/{id}"
     const val GROUP = "group/{gid}"
@@ -72,7 +74,12 @@ private val topLevel = listOf(
 )
 
 @Composable
-fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
+fun AppRoot(
+    openDebtId: Long,
+    onDebtOpened: () -> Unit,
+    openAddDirection: Int = -2,
+    onAddOpened: () -> Unit = {},
+) {
     val context = LocalContext.current
     val repo = context.repository
     val settings by repo.settings.state.collectAsStateWithLifecycle()
@@ -93,6 +100,13 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
         if (openDebtId > 0 && settings.onboarded) {
             nav.navigate(Routes.debt(openDebtId))
             onDebtOpened()
+        }
+    }
+
+    LaunchedEffect(openAddDirection, settings.onboarded) {
+        if (openAddDirection >= 0 && settings.onboarded) {
+            nav.navigate(Routes.edit(direction = openAddDirection))
+            onAddOpened()
         }
     }
 
@@ -118,17 +132,17 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
             NavHost(
                 navController = nav,
                 startDestination = start,
-                enterTransition = { slideInHorizontally { it / 4 } + fadeIn() },
-                exitTransition = { fadeOut() },
-                popEnterTransition = { fadeIn() },
-                popExitTransition = { slideOutHorizontally { it / 4 } + fadeOut() },
+                enterTransition = { Motion.enter },
+                exitTransition = { Motion.exit },
+                popEnterTransition = { Motion.popEnter },
+                popExitTransition = { Motion.popExit },
             ) {
                 composable(Routes.ONBOARDING) {
                     OnboardingScreen(onDone = {
                         nav.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
                     })
                 }
-                composable(Routes.HOME, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
+                composable(Routes.HOME, enterTransition = { Motion.tabEnter }, exitTransition = { Motion.tabExit }) {
                     HomeScreen(
                         onOpenPerson = { nav.navigate(Routes.person(it)) },
                         onOpenGroup = { nav.navigate(Routes.group(it)) },
@@ -138,11 +152,17 @@ fun AppRoot(openDebtId: Long, onDebtOpened: () -> Unit) {
                         onOpenArchive = { nav.navigate(Routes.ARCHIVE) },
                     )
                 }
-                composable(Routes.SUMMARY, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
-                    SummaryScreen(onOpenDebt = { nav.navigate(Routes.debt(it)) })
+                composable(Routes.SUMMARY, enterTransition = { Motion.tabEnter }, exitTransition = { Motion.tabExit }) {
+                    SummaryScreen(
+                        onOpenDebt = { nav.navigate(Routes.debt(it)) },
+                        onOpenStats = { nav.navigate(Routes.STATS) },
+                    )
                 }
-                composable(Routes.SETTINGS, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
+                composable(Routes.SETTINGS, enterTransition = { Motion.tabEnter }, exitTransition = { Motion.tabExit }) {
                     SettingsScreen()
+                }
+                composable(Routes.STATS) {
+                    StatsScreen(onBack = { nav.popBackStack() })
                 }
                 composable(Routes.ARCHIVE) {
                     ArchiveScreen(onBack = { nav.popBackStack() }, onOpenDebt = { nav.navigate(Routes.debt(it)) })

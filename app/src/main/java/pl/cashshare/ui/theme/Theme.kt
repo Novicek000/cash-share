@@ -39,15 +39,22 @@ private val DarkColors = darkColorScheme(
 /** Colors for "I owe" (negative) and "owed to me" (positive) amounts. */
 object MoneyColors {
     @Composable
-    fun positive(): Color = if (isSystemInDarkTheme()) Color(0xFF7BDCA4) else Color(0xFF1B7A43)
+    fun positive(): Color = if (LocalDarkTheme.current) Color(0xFF7BDCA4) else Color(0xFF1B7A43)
 
     @Composable
-    fun negative(): Color = if (isSystemInDarkTheme()) Color(0xFFFFB4A8) else Color(0xFFB3261E)
+    fun negative(): Color = if (LocalDarkTheme.current) Color(0xFFFFB4A8) else Color(0xFFB3261E)
 }
 
+/** True when the app is drawn dark (follows the theme chosen in Settings). */
+val LocalDarkTheme = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
-fun CashShareTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun CashShareTheme(themeMode: Int = 0, content: @Composable () -> Unit) {
+    val dark = when (themeMode) {
+        1 -> false
+        2 -> true
+        else -> isSystemInDarkTheme()
+    }
     val context = LocalContext.current
     val colors = when {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
@@ -55,9 +62,11 @@ fun CashShareTheme(content: @Composable () -> Unit) {
         dark -> DarkColors
         else -> LightColors
     }
-    MaterialExpressiveTheme(
-        colorScheme = colors,
-        motionScheme = MotionScheme.expressive(),
-        content = content,
-    )
+    androidx.compose.runtime.CompositionLocalProvider(LocalDarkTheme provides dark) {
+        MaterialExpressiveTheme(
+            colorScheme = colors,
+            motionScheme = MotionScheme.expressive(),
+            content = content,
+        )
+    }
 }

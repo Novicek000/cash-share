@@ -70,6 +70,20 @@ class Repository(private val context: Context, private val db: AppDatabase, val 
         return created
     }
 
+    /** Forgives what is left of a debt. Recorded as a special entry in the history, so it can be undone. */
+    suspend fun forgive(debt: DebtWithRepayments): Repayment? {
+        val left = debt.remaining
+        if (left <= 0) return null
+        val r = Repayment(debtId = debt.debt.id, amountMinor = left, forgiven = true)
+        return r.copy(id = dao.insertRepayment(r)).also { refreshWidgets() }
+    }
+
+    suspend fun setReceipt(debt: Debt, path: String?) {
+        val old = debt.receiptPath
+        dao.updateDebt(debt.copy(receiptPath = path))
+        if (old != null && old != path) runCatching { File(old).delete() }
+    }
+
     /** Everything removed by [deleteDebts], so it can be restored. */
     data class Removed(val people: List<Person>, val debts: List<Debt>, val repayments: List<Repayment>)
 

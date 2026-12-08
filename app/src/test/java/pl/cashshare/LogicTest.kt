@@ -79,3 +79,29 @@ class LogicTest {
         assertFalse(Updates.isNewer("1.0.3", "1.0.4"))
     }
 }
+
+class StatsTest {
+    @Test fun monthlyTotals() {
+        val zone = java.time.ZoneId.systemDefault()
+        fun millis(y: Int, m: Int, d: Int) = LocalDate.of(y, m, d).atStartOfDay(zone).toInstant().toEpochMilli()
+        val oneOff = DebtWithRepayments(
+            Debt(id = 1, personId = 1, direction = 1, title = "Pizza", amountMinor = 5000, currency = "PLN", createdAt = millis(2026, 11, 3)),
+            listOf(
+                Repayment(id = 1, debtId = 1, amountMinor = 2000, date = millis(2026, 12, 1)),
+                Repayment(id = 2, debtId = 1, amountMinor = 3000, date = millis(2026, 12, 2), forgiven = true),
+            ),
+        )
+        val monthly = DebtWithRepayments(
+            Debt(id = 2, personId = 1, direction = 1, title = "Netflix", amountMinor = 1000, currency = "PLN", monthly = true, startDate = millis(2026, 10, 10)),
+            emptyList(),
+        )
+        val other = DebtWithRepayments(Debt(id = 3, personId = 1, direction = 0, title = "x", amountMinor = 999, currency = "PLN"), emptyList())
+        val stats = pl.cashshare.data.monthlyStats(listOf(oneOff, monthly, other), 1, "PLN", 3, LocalDate.of(2026, 12, 15))
+        assertEquals(3, stats.size)
+        assertEquals(1000L, stats[0].charged) // October
+        assertEquals(6000L, stats[1].charged) // November
+        assertEquals(1000L, stats[2].charged) // December
+        assertEquals(2000L, stats[2].repaid)
+        assertEquals(3000L, stats[2].forgiven)
+    }
+}
