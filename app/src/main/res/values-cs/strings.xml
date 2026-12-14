@@ -82,7 +82,7 @@
     <string name="remind">Připomenout</string>
     <string name="remind_sms">SMS</string>
     <string name="remind_share_title">Poslat připomínku</string>
-    <string name="remind_message">Ahoj %1$s! Připomínám:\n%2$s\nDíky! 🙂</string>
+    <string name="remind_message">Ahoj, připomínám %1$s</string>
     <string name="settled">Splaceno</string>
     <string name="monthly_amount">%1$s / měs.</string>
     <string name="due_on">Splatnost: %1$s</string>
@@ -209,7 +209,8 @@
     <string name="install">Instalovat</string>
     <string name="downloading">Stahování…</string>
     <string name="remind_everyone">Připomenout všem</string>
-    <string name="remind_group_message">Ahoj! Připomínám: %1$s\n%2$s\nDíky! 🙂</string>
+    <string name="remind_group_message">Ahoj, připomínám %1$s</string>
+    <string name="remind_no_phone">Bez čísla, nejsou v SMS: %1$s</string>
     <string name="next_on">další %1$s</string>
     <plurals name="debts_count">
         <item quantity="one">%d dluh</item>

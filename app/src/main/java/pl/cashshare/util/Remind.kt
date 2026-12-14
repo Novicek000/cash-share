@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import pl.cashshare.R
 import pl.cashshare.data.DebtWithRepayments
 import pl.cashshare.data.Direction
@@ -12,26 +13,45 @@ import pl.cashshare.data.isSettled
 import pl.cashshare.data.remaining
 
 object Remind {
-    fun message(context: Context, name: String, debts: List<DebtWithRepayments>): String {
-        val active = debts.filter { !it.isSettled && it.remaining > 0 && it.debt.direction == Direction.OWED_TO_ME }
-        val lines = active.joinToString("\n") { "• ${it.debt.title}: ${Money.format(it.remaining, it.debt.currency)}" }
-        val firstName = name.substringBefore(' ')
-        return context.getString(R.string.remind_message, firstName, lines)
-    }
+    private fun open(debts: List<DebtWithRepayments>) =
+        debts.filter { !it.isSettled && it.remaining > 0 && it.debt.direction == Direction.OWED_TO_ME }
 
-    /** One message for a shared debt, listing what each person still owes. */
-    fun groupMessage(context: Context, title: String, members: List<Pair<String, List<DebtWithRepayments>>>): String {
-        val lines = members.mapNotNull { (name, debts) ->
-            val open = debts.filter { !it.isSettled && it.remaining > 0 && it.debt.direction == Direction.OWED_TO_ME }
-            if (open.isEmpty()) null
-            else "• $name: " + open.groupBy { it.debt.currency }.entries
+    /** "Siema, przypominam o Internet 20 zł, Prąd 50 zł" – no name in the greeting. */
+    fun message(context: Context, debts: List<DebtWithRepayments>): String =
+        context.getString(R.string.remind_message, items(open(debts)))
+
+    /** "Internet 20 zł, Prąd 50 zł" */
+    fun items(debts: List<DebtWithRepayments>): String =
+        debts.joinToString(", ") { "${it.debt.title} ${Money.format(it.remaining, it.debt.currency)}" }
+
+    /**
+     * One message for a shared debt. When everybody owes the same, it reads
+     * "Siema, przypominam o Internet 20 zł"; only when amounts differ are the
+     * people listed so each knows their share.
+     */
+    fun groupMessage(context: Context, title: String, members: List<Pair<String, List<DebtWithRepayments>>>): String =
+        context.getString(R.string.remind_group_message, groupBody(title, members))
+
+    fun groupBody(title: String, members: List<Pair<String, List<DebtWithRepayments>>>): String {
+        val amounts = members.mapNotNull { (name, debts) ->
+            val o = open(debts)
+            if (o.isEmpty()) null
+            else name to o.groupBy { it.debt.currency }.entries
                 .joinToString(" + ") { (c, l) -> Money.format(l.sumOf { it.remaining }, c) }
-        }.joinToString("\n")
-        return context.getString(R.string.remind_group_message, title, lines)
+        }
+        val distinct = amounts.map { it.second }.distinct()
+        return if (distinct.size <= 1) "$title ${distinct.firstOrNull().orEmpty()}".trim()
+        else "$title (" + amounts.joinToString(", ") { (n, a) -> "${n.substringBefore(' ')} $a" } + ")"
     }
 
-    fun sms(context: Context, phone: String, text: String) {
-        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(phone)))
+    fun sms(context: Context, phone: String, text: String) = smsGroup(context, listOf(phone), text)
+
+    /** Opens the SMS app with all numbers as recipients (a group conversation). */
+    fun smsGroup(context: Context, phones: List<String>, text: String) {
+        val sep = if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) "," else ";"
+        val to = phones.map { it.filter { c -> c.isDigit() || c == '+' } }.filter { it.isNotEmpty() }.distinct()
+        if (to.isEmpty()) return share(context, text)
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + to.joinToString(sep)))
             .putExtra("sms_body", text)
         try {
             context.startActivity(intent)

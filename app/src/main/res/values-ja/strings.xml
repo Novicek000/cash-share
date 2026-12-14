@@ -82,7 +82,7 @@
     <string name="remind">リマインド</string>
     <string name="remind_sms">SMS</string>
     <string name="remind_share_title">リマインドを送信</string>
-    <string name="remind_message">%1$sさん、こんにちは！リマインドです：\n%2$s\nよろしくね！🙂</string>
+    <string name="remind_message">やあ、%1$sのリマインドです</string>
     <string name="settled">完済</string>
     <string name="monthly_amount">%1$s / 月</string>
     <string name="due_on">期限：%1$s</string>
@@ -209,7 +209,8 @@
     <string name="install">インストール</string>
     <string name="downloading">ダウンロード中…</string>
     <string name="remind_everyone">全員にリマインド</string>
-    <string name="remind_group_message">みなさん、リマインドです：%1$s\n%2$s\nよろしくね！🙂</string>
+    <string name="remind_group_message">やあ、%1$sのリマインドです</string>
+    <string name="remind_no_phone">番号なしのためSMSに含まれていません：%1$s</string>
     <string name="next_on">次回 %1$s</string>
     <plurals name="debts_count">
         <item quantity="other">%d 件</item>

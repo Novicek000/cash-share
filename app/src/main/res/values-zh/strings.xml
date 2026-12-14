@@ -82,7 +82,7 @@
     <string name="remind">提醒</string>
     <string name="remind_sms">短信</string>
     <string name="remind_share_title">发送提醒</string>
-    <string name="remind_message">嗨，%1$s！提醒一下：\n%2$s\n谢谢！🙂</string>
+    <string name="remind_message">嗨，提醒一下：%1$s</string>
     <string name="settled">已还清</string>
     <string name="monthly_amount">%1$s / 月</string>
     <string name="due_on">到期：%1$s</string>
@@ -209,7 +209,8 @@
     <string name="install">安装</string>
     <string name="downloading">正在下载…</string>
     <string name="remind_everyone">提醒所有人</string>
-    <string name="remind_group_message">大家好！提醒一下：%1$s\n%2$s\n谢谢！🙂</string>
+    <string name="remind_group_message">嗨，提醒一下：%1$s</string>
+    <string name="remind_no_phone">没有号码，未加入短信：%1$s</string>
     <string name="next_on">下期 %1$s</string>
     <plurals name="debts_count">
         <item quantity="other">%d 笔债务</item>

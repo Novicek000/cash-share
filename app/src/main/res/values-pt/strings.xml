@@ -82,7 +82,7 @@
     <string name="remind">Lembrar</string>
     <string name="remind_sms">SMS</string>
     <string name="remind_share_title">Enviar lembrete</string>
-    <string name="remind_message">Oi %1$s! Só lembrando de:\n%2$s\nObrigado! 🙂</string>
+    <string name="remind_message">Oi, só lembrando de %1$s</string>
     <string name="settled">Quitadas</string>
     <string name="monthly_amount">%1$s / mês</string>
     <string name="due_on">Vence: %1$s</string>
@@ -209,7 +209,8 @@
     <string name="install">Instalar</string>
     <string name="downloading">Baixando…</string>
     <string name="remind_everyone">Lembrar todos</string>
-    <string name="remind_group_message">Oi! Só lembrando de: %1$s\n%2$s\nObrigado! 🙂</string>
+    <string name="remind_group_message">Oi, só lembrando de %1$s</string>
+    <string name="remind_no_phone">Sem número, fora do SMS: %1$s</string>
     <string name="next_on">próxima %1$s</string>
     <plurals name="debts_count">
         <item quantity="one">%d dívida</item>

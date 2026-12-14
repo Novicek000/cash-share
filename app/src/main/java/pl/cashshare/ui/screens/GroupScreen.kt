@@ -155,7 +155,20 @@ fun GroupScreen(groupId: String, onEdit: (String) -> Unit, onBack: () -> Unit, o
                                 Button(
                                     onClick = {
                                         val text = Remind.groupMessage(context, g.title, unpaid.map { it.first.name to it.second })
-                                        Remind.share(context, text)
+                                        val withPhone = unpaid.mapNotNull { it.first.phone?.takeIf { p -> p.isNotBlank() } }
+                                        if (withPhone.isEmpty()) {
+                                            Remind.share(context, text)
+                                        } else {
+                                            val missing = unpaid.filter { it.first.phone.isNullOrBlank() }.map { it.first.name }
+                                            if (missing.isNotEmpty()) {
+                                                android.widget.Toast.makeText(
+                                                    context,
+                                                    context.getString(R.string.remind_no_phone, missing.joinToString(", ")),
+                                                    android.widget.Toast.LENGTH_LONG,
+                                                ).show()
+                                            }
+                                            Remind.smsGroup(context, withPhone, text)
+                                        }
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
@@ -202,7 +215,7 @@ fun GroupScreen(groupId: String, onEdit: (String) -> Unit, onBack: () -> Unit, o
                                     )
                                     if (!owe) {
                                         IconButton(onClick = {
-                                            val text = Remind.message(context, person.name, debts)
+                                            val text = Remind.message(context, debts)
                                             val phone = person.phone
                                             if (!phone.isNullOrBlank()) Remind.sms(context, phone, text) else Remind.share(context, text)
                                         }) { Icon(Icons.AutoMirrored.Filled.Message, stringResource(R.string.remind)) }

@@ -18,10 +18,29 @@ import pl.cashshare.data.periods
 import pl.cashshare.data.remaining
 import pl.cashshare.data.toEpochMillis
 import pl.cashshare.ui.screens.splitEvenly
+import pl.cashshare.util.Remind
 import pl.cashshare.util.Updates
 import java.time.LocalDate
 
 class LogicTest {
+    private fun owed(title: String, minor: Long) = DebtWithRepayments(
+        Debt(personId = 1, direction = 1, title = title, amountMinor = minor, currency = "PLN"), emptyList(),
+    )
+
+    @Test fun reminderTextHasNoNames() {
+        val pl = java.util.Locale.forLanguageTag("pl-PL")
+        val prev = java.util.Locale.getDefault()
+        java.util.Locale.setDefault(pl)
+        try {
+            val zl = Money.format(2000, "PLN")
+            assertEquals("Internet $zl", Remind.items(listOf(owed("Internet", 2000))))
+            assertEquals("Internet $zl",
+                Remind.groupBody("Internet", listOf("Jan Kowalski" to listOf(owed("Internet", 2000)), "Ola" to listOf(owed("Internet", 2000)))))
+            assertEquals("Internet (Jan $zl, Ola ${Money.format(3000, "PLN")})",
+                Remind.groupBody("Internet", listOf("Jan Kowalski" to listOf(owed("Internet", 2000)), "Ola" to listOf(owed("Internet", 3000)))))
+        } finally { java.util.Locale.setDefault(prev) }
+    }
+
     @Test fun parseAmounts() {
         assertEquals(1250L, Money.parse("12,50"))
         assertEquals(120050L, Money.parse("1 200.5"))

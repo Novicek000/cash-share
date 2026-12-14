@@ -257,7 +257,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                     ) {
                         if (!owe && d.remaining > 0) {
                             FilledTonalButton(onClick = {
-                                val text = Remind.message(context, f.person.name, listOf(d))
+                                val text = Remind.message(context, listOf(d))
                                 val phone = f.person.phone
                                 if (!phone.isNullOrBlank()) Remind.sms(context, phone, text) else Remind.share(context, text)
                             }) {
