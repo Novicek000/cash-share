@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -15,6 +16,7 @@ import androidx.glance.GlanceTheme
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -32,6 +34,7 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -39,12 +42,14 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import pl.cashshare.MainActivity
 import pl.cashshare.R
 import pl.cashshare.data.Direction
@@ -97,6 +102,7 @@ private fun WidgetContent(people: List<PersonWithDebts>, defaultCurrency: String
     val prefs = currentState<Preferences>()
     val direction = prefs[DIRECTION_KEY] ?: Direction.OWED_TO_ME
     val size = LocalSize.current
+    val owe = direction == Direction.I_OWE
 
     val rows = people.entries(direction).map { e ->
         val byCur = e.debts.remainingByCurrency()
@@ -108,70 +114,121 @@ private fun WidgetContent(people: List<PersonWithDebts>, defaultCurrency: String
     }
     val totals = people.flatMap { p -> p.debts.filter { it.debt.direction == direction } }.remainingByCurrency()
     val totalText = totals.formatJoined(defaultCurrency)
-    val label = context.getString(if (direction == Direction.I_OWE) R.string.widget_i_owe else R.string.widget_owed_to_me)
+    val accent = if (owe) GlanceTheme.colors.tertiary else GlanceTheme.colors.primary
+    val accentContainer = if (owe) GlanceTheme.colors.tertiaryContainer else GlanceTheme.colors.primaryContainer
+    val onAccentContainer = if (owe) GlanceTheme.colors.onTertiaryContainer else GlanceTheme.colors.onPrimaryContainer
+    val openApp = actionStartActivity<MainActivity>()
+
+    val compact = size.height < 100.dp
+    val narrow = size.width < 180.dp
 
     Column(
         modifier = GlanceModifier.fillMaxSize()
             .background(GlanceTheme.colors.widgetBackground)
-            .cornerRadius(24.dp)
-            .padding(horizontal = 14.dp, vertical = 10.dp)
-            .clickable(actionStartActivity<MainActivity>()),
+            .cornerRadius(28.dp)
+            .padding(horizontal = 12.dp, vertical = if (compact) 6.dp else 12.dp),
     ) {
+        // Toggle: each half sets its own direction, so a double tap never flips it back,
+        // and both are big, separate tap targets (no clickable parent swallowing the tap).
         Row(
-            modifier = GlanceModifier.fillMaxWidth().clickable(actionRunCallback<ToggleDirectionAction>()),
+            modifier = GlanceModifier.fillMaxWidth()
+                .background(GlanceTheme.colors.surfaceVariant)
+                .cornerRadius(18.dp)
+                .padding(3.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = "⇄ $label",
-                style = TextStyle(color = GlanceTheme.colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Medium),
-                maxLines = 1,
+            Segment(
+                text = context.getString(R.string.widget_owed_to_me),
+                selected = !owe,
+                bg = GlanceTheme.colors.primary,
+                fg = GlanceTheme.colors.onPrimary,
+                target = Direction.OWED_TO_ME,
+                height = if (compact) 28.dp else 34.dp,
+                modifier = GlanceModifier.defaultWeight(),
+            )
+            Spacer(GlanceModifier.width(3.dp))
+            Segment(
+                text = context.getString(R.string.widget_i_owe),
+                selected = owe,
+                bg = GlanceTheme.colors.tertiary,
+                fg = GlanceTheme.colors.onTertiary,
+                target = Direction.I_OWE,
+                height = if (compact) 28.dp else 34.dp,
+                modifier = GlanceModifier.defaultWeight(),
             )
         }
-        val compact = size.height < 90.dp
-        Text(
-            text = totalText,
-            style = TextStyle(
-                color = GlanceTheme.colors.onSurface,
-                fontSize = if (compact || size.width < 160.dp) 18.sp else 24.sp,
-                fontWeight = FontWeight.Bold,
-            ),
-            maxLines = if (compact) 1 else 2,
-        )
-        if (!compact) {
-            Spacer(GlanceModifier.height(6.dp))
-            if (rows.isEmpty()) {
-                Text(
-                    text = context.getString(R.string.widget_empty),
-                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp),
-                )
-            } else {
-                // Show progress bars when there is room for at least ~2 rows with bars.
-                val bars = size.width >= 160.dp && size.height >= 150.dp
-                LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
-                    items(rows) { row ->
-                        Column(modifier = GlanceModifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                            Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = row.name,
-                                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium),
-                                    maxLines = 1,
-                                    modifier = GlanceModifier.defaultWeight(),
-                                )
-                                Spacer(GlanceModifier.width(8.dp))
-                                Text(
-                                    text = row.amount,
-                                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp),
-                                    maxLines = 1,
-                                )
-                            }
-                            if (bars) {
-                                Spacer(GlanceModifier.height(3.dp))
-                                LinearProgressIndicator(
-                                    progress = row.progress,
-                                    modifier = GlanceModifier.fillMaxWidth().height(5.dp),
-                                    color = GlanceTheme.colors.primary,
-                                    backgroundColor = GlanceTheme.colors.secondaryContainer,
-                                )
+
+        Column(modifier = GlanceModifier.fillMaxWidth().defaultWeight().clickable(openApp)) {
+            Spacer(GlanceModifier.height(if (compact) 2.dp else 10.dp))
+            Text(
+                text = totalText,
+                style = TextStyle(
+                    color = accent,
+                    fontSize = if (compact || narrow) 20.sp else 28.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+                maxLines = if (compact) 1 else 2,
+            )
+            if (!compact) {
+                Spacer(GlanceModifier.height(8.dp))
+                if (rows.isEmpty()) {
+                    Text(
+                        text = context.getString(R.string.widget_empty),
+                        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 14.sp),
+                    )
+                } else {
+                    val bars = !narrow && size.height >= 160.dp
+                    val avatars = !narrow
+                    LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                        items(rows) { row ->
+                            Column(
+                                modifier = GlanceModifier.fillMaxWidth().padding(bottom = 6.dp).clickable(openApp),
+                            ) {
+                                Row(
+                                    modifier = GlanceModifier.fillMaxWidth()
+                                        .background(GlanceTheme.colors.surface)
+                                        .cornerRadius(16.dp)
+                                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    if (avatars) {
+                                        Box(
+                                            modifier = GlanceModifier.size(30.dp).background(accentContainer).cornerRadius(15.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Text(
+                                                text = row.name.trim().take(1).uppercase(),
+                                                style = TextStyle(color = onAccentContainer, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                                            )
+                                        }
+                                        Spacer(GlanceModifier.width(8.dp))
+                                    }
+                                    Column(modifier = GlanceModifier.defaultWeight()) {
+                                        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                text = row.name,
+                                                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium),
+                                                maxLines = 1,
+                                                modifier = GlanceModifier.defaultWeight(),
+                                            )
+                                            Spacer(GlanceModifier.width(6.dp))
+                                            Text(
+                                                text = row.amount,
+                                                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                                                maxLines = 1,
+                                            )
+                                        }
+                                        if (bars) {
+                                            Spacer(GlanceModifier.height(4.dp))
+                                            LinearProgressIndicator(
+                                                progress = row.progress,
+                                                modifier = GlanceModifier.fillMaxWidth().height(6.dp).cornerRadius(3.dp),
+                                                color = accent,
+                                                backgroundColor = GlanceTheme.colors.surfaceVariant,
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -181,6 +238,45 @@ private fun WidgetContent(people: List<PersonWithDebts>, defaultCurrency: String
     }
 }
 
+@Composable
+private fun Segment(
+    text: String,
+    selected: Boolean,
+    bg: ColorProvider,
+    fg: ColorProvider,
+    target: Int,
+    height: Dp,
+    modifier: GlanceModifier,
+) {
+    var m = modifier.height(height).cornerRadius(15.dp)
+    if (selected) m = m.background(bg)
+    Box(
+        modifier = m.clickable(actionRunCallback<SetDirectionAction>(actionParametersOf(TARGET_KEY to target))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = TextStyle(
+                color = if (selected) fg else GlanceTheme.colors.onSurfaceVariant,
+                fontSize = 12.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            ),
+            maxLines = 1,
+        )
+    }
+}
+
+private val TARGET_KEY = ActionParameters.Key<Int>("target")
+
+class SetDirectionAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val target = parameters[TARGET_KEY] ?: Direction.OWED_TO_ME
+        updateAppWidgetState(context, glanceId) { prefs -> prefs[DIRECTION_KEY] = target }
+        CashWidget().update(context, glanceId)
+    }
+}
+
+/** Kept so taps on widgets rendered by 1.0.5 (before the update redraws them) still work. */
 class ToggleDirectionAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         updateAppWidgetState(context, glanceId) { prefs ->
