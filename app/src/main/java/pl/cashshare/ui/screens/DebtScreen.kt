@@ -89,6 +89,7 @@ import pl.cashshare.data.Direction
 import pl.cashshare.data.Money
 import pl.cashshare.data.Repayment
 import pl.cashshare.data.isSettled
+import pl.cashshare.data.hasEnded
 import pl.cashshare.data.nextInstalment
 import pl.cashshare.data.paid
 import pl.cashshare.data.periods
@@ -161,7 +162,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                 )
             },
             floatingActionButton = {
-                val canPay = f != null && (f.toDwr().remaining > 0 || (f.debt.monthly && f.debt.endDate == null))
+                val canPay = f != null && (f.toDwr().remaining > 0 || (f.debt.monthly && !f.debt.hasEnded()))
                 if (canPay) {
                     ExtendedFloatingActionButton(
                         onClick = { showPay = true },
@@ -236,6 +237,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                             LabeledValue(stringResource(R.string.per_month), Money.format(debt.amountMinor, debt.currency))
                             LabeledValue(stringResource(R.string.months_charged), debt.periods().toString())
                             debt.nextInstalment()?.let { LabeledValue(stringResource(R.string.next_instalment), it.format(fmt)) }
+                            debt.endDate?.let { LabeledValue(stringResource(R.string.last_instalment_label), it.toLocalDate().format(fmt)) }
                         }
                         debt.dueDate?.let { LabeledValue(stringResource(R.string.due_date), it.toLocalDate().format(fmt)) }
                         LabeledValue(stringResource(R.string.created), debt.createdAt.toLocalDate().format(fmt))
@@ -257,7 +259,7 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                     ) {
                         if (!owe && d.remaining > 0) {
                             FilledTonalButton(onClick = {
-                                val text = Remind.message(context, f.person.name, listOf(d))
+                                val text = Remind.message(context, listOf(d))
                                 val phone = f.person.phone
                                 if (!phone.isNullOrBlank()) Remind.sms(context, phone, text) else Remind.share(context, text)
                             }) {
@@ -276,12 +278,12 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                         if (debt.monthly) {
                             OutlinedButton(onClick = {
                                 scope.launch(Dispatchers.Main.immediate) {
-                                    repo.saveDebt(debt.copy(endDate = if (debt.endDate == null) System.currentTimeMillis() else null))
+                                    repo.saveDebt(debt.copy(endDate = if (!debt.hasEnded()) System.currentTimeMillis() else null))
                                 }
                             }) {
-                                Icon(if (debt.endDate == null) Icons.Default.EventBusy else Icons.Default.EventRepeat, null)
+                                Icon(if (!debt.hasEnded()) Icons.Default.EventBusy else Icons.Default.EventRepeat, null)
                                 Spacer(Modifier.width(8.dp))
-                                Text(stringResource(if (debt.endDate == null) R.string.end_subscription else R.string.resume_subscription))
+                                Text(stringResource(if (!debt.hasEnded()) R.string.end_subscription else R.string.resume_subscription))
                             }
                         }
                     }

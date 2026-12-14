@@ -187,7 +187,7 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                     }
                     if (owedMe.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
-                        val text = Remind.message(context, p.person.name, owedMe)
+                        val text = Remind.message(context, owedMe)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             val phone = p.person.phone
                             if (!phone.isNullOrBlank()) {

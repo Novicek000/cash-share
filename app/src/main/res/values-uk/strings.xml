@@ -82,7 +82,7 @@
     <string name="remind">Нагадати</string>
     <string name="remind_sms">SMS</string>
     <string name="remind_share_title">Надіслати нагадування</string>
-    <string name="remind_message">Привіт, %1$s! Нагадую про:\n%2$s\nДякую! 🙂</string>
+    <string name="remind_message">Привіт, нагадую про %1$s</string>
     <string name="settled">Сплачені</string>
     <string name="monthly_amount">%1$s / міс.</string>
     <string name="due_on">Термін: %1$s</string>
@@ -127,6 +127,9 @@
     <string name="monthly_debt">Щомісячний борг</string>
     <string name="monthly_debt_desc">Щомісяця додає суму, напр. спільна підписка</string>
     <string name="first_instalment">Перший платіж: %1$s</string>
+    <string name="last_instalment">Останній платіж: %1$s</string>
+    <string name="set_last_instalment">До коли? (необов\'язково)</string>
+    <string name="last_instalment_label">Останній платіж</string>
     <string name="set_due_date">Встановити термін</string>
     <string name="all_clear">Усе розраховано!</string>
     <string name="all_clear_desc">Немає відкритих боргів.</string>
@@ -209,7 +212,8 @@
     <string name="install">Встановити</string>
     <string name="downloading">Завантаження…</string>
     <string name="remind_everyone">Нагадати всім</string>
-    <string name="remind_group_message">Привіт! Нагадую про: %1$s\n%2$s\nДякую! 🙂</string>
+    <string name="remind_group_message">Привіт, нагадую про %1$s</string>
+    <string name="remind_no_phone">Без номера, не додано до SMS: %1$s</string>
     <string name="next_on">наступний %1$s</string>
     <plurals name="debts_count">
         <item quantity="one">%d борг</item>

@@ -83,7 +83,7 @@
     <string name="remind">Remind</string>
     <string name="remind_sms">SMS</string>
     <string name="remind_share_title">Send reminder</string>
-    <string name="remind_message">Hi %1$s! Just a friendly reminder about:\n%2$s\nThanks! 🙂</string>
+    <string name="remind_message">Hey, just a reminder about %1$s</string>
     <string name="settled">Paid off</string>
     <string name="monthly_amount">%1$s / month</string>
     <string name="due_on">Due %1$s</string>
@@ -128,6 +128,9 @@
     <string name="monthly_debt">Monthly debt</string>
     <string name="monthly_debt_desc">Adds the amount every month, e.g. a shared subscription</string>
     <string name="first_instalment">First instalment: %1$s</string>
+    <string name="last_instalment">Last instalment: %1$s</string>
+    <string name="set_last_instalment">Until when? (optional)</string>
+    <string name="last_instalment_label">Last instalment</string>
     <string name="set_due_date">Set due date</string>
     <string name="all_clear">All clear!</string>
     <string name="all_clear_desc">No open debts in either direction.</string>
@@ -211,7 +214,8 @@
     <string name="install">Install</string>
     <string name="downloading">Downloading…</string>
     <string name="remind_everyone">Remind everyone</string>
-    <string name="remind_group_message">Hi! A friendly reminder about: %1$s\n%2$s\nThanks! 🙂</string>
+    <string name="remind_group_message">Hey, just a reminder about %1$s</string>
+    <string name="remind_no_phone">Not in the SMS (no phone number): %1$s</string>
     <string name="next_on">next %1$s</string>
     <plurals name="debts_count">
         <item quantity="one">%d debt</item>

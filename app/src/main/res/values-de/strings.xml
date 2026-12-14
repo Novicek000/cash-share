@@ -82,7 +82,7 @@
     <string name="remind">Erinnern</string>
     <string name="remind_sms">SMS</string>
     <string name="remind_share_title">Erinnerung senden</string>
-    <string name="remind_message">Hallo %1$s! Kleine Erinnerung an:\n%2$s\nDanke! 🙂</string>
+    <string name="remind_message">Hi, kleine Erinnerung an %1$s</string>
     <string name="settled">Beglichen</string>
     <string name="monthly_amount">%1$s / Monat</string>
     <string name="due_on">Fällig: %1$s</string>
@@ -127,6 +127,9 @@
     <string name="monthly_debt">Monatliche Schuld</string>
     <string name="monthly_debt_desc">Fügt den Betrag jeden Monat hinzu, z. B. geteiltes Abo</string>
     <string name="first_instalment">Erste Rate: %1$s</string>
+    <string name="last_instalment">Letzte Rate: %1$s</string>
+    <string name="set_last_instalment">Bis wann? (optional)</string>
+    <string name="last_instalment_label">Letzte Rate</string>
     <string name="set_due_date">Fälligkeitsdatum festlegen</string>
     <string name="all_clear">Alles beglichen!</string>
     <string name="all_clear_desc">Keine offenen Schulden in beide Richtungen.</string>
@@ -209,7 +212,8 @@
     <string name="install">Installieren</string>
     <string name="downloading">Wird geladen…</string>
     <string name="remind_everyone">Alle erinnern</string>
-    <string name="remind_group_message">Hallo! Kleine Erinnerung an: %1$s\n%2$s\nDanke! 🙂</string>
+    <string name="remind_group_message">Hi, kleine Erinnerung an %1$s</string>
+    <string name="remind_no_phone">Ohne Nummer, nicht in der SMS: %1$s</string>
     <string name="next_on">nächste %1$s</string>
     <plurals name="debts_count">
         <item quantity="one">%d Schuld</item>

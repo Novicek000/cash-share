@@ -13,15 +13,36 @@ import pl.cashshare.data.Person
 import pl.cashshare.data.PersonWithDebts
 import pl.cashshare.data.Repayment
 import pl.cashshare.data.entries
+import pl.cashshare.data.hasEnded
+import pl.cashshare.data.isSettled
 import pl.cashshare.data.nextInstalment
 import pl.cashshare.data.periods
 import pl.cashshare.data.remaining
 import pl.cashshare.data.toEpochMillis
 import pl.cashshare.ui.screens.splitEvenly
+import pl.cashshare.util.Remind
 import pl.cashshare.util.Updates
 import java.time.LocalDate
 
 class LogicTest {
+    private fun owed(title: String, minor: Long) = DebtWithRepayments(
+        Debt(personId = 1, direction = 1, title = title, amountMinor = minor, currency = "PLN"), emptyList(),
+    )
+
+    @Test fun reminderTextHasNoNames() {
+        val pl = java.util.Locale.forLanguageTag("pl-PL")
+        val prev = java.util.Locale.getDefault()
+        java.util.Locale.setDefault(pl)
+        try {
+            val zl = Money.format(2000, "PLN")
+            assertEquals("Internet $zl", Remind.items(listOf(owed("Internet", 2000))))
+            assertEquals("Internet $zl",
+                Remind.groupBody("Internet", listOf("Jan Kowalski" to listOf(owed("Internet", 2000)), "Ola" to listOf(owed("Internet", 2000)))))
+            assertEquals("Internet (Jan $zl, Ola ${Money.format(3000, "PLN")})",
+                Remind.groupBody("Internet", listOf("Jan Kowalski" to listOf(owed("Internet", 2000)), "Ola" to listOf(owed("Internet", 3000)))))
+        } finally { java.util.Locale.setDefault(prev) }
+    }
+
     @Test fun parseAmounts() {
         assertEquals(1250L, Money.parse("12,50"))
         assertEquals(120050L, Money.parse("1 200.5"))
@@ -47,6 +68,18 @@ class LogicTest {
         assertEquals(1L, d.periods(LocalDate.of(2027, 1, 10)))
         assertEquals(LocalDate.of(2027, 2, 10), d.nextInstalment(LocalDate.of(2027, 1, 15)))
         assertEquals(3L, d.periods(LocalDate.of(2027, 3, 10)))
+    }
+
+    @Test fun monthlyWithPlannedEnd() {
+        val d = Debt(personId = 1, direction = 1, title = "Internet", amountMinor = 2000, currency = "PLN", monthly = true,
+            startDate = LocalDate.of(2027, 1, 10).toEpochMillis(), endDate = LocalDate.of(2027, 3, 10).toEpochMillis())
+        assertEquals(LocalDate.of(2027, 2, 10), d.nextInstalment(LocalDate.of(2027, 1, 15)))
+        assertFalse(d.hasEnded(LocalDate.of(2027, 2, 15)))
+        assertEquals(3L, d.periods(LocalDate.of(2027, 6, 1)))
+        assertNull(d.nextInstalment(LocalDate.of(2027, 3, 10)))
+        assertTrue(d.hasEnded(LocalDate.of(2027, 3, 10)))
+        val open = d.copy(endDate = null)
+        assertFalse(open.hasEnded(LocalDate.of(2030, 1, 1)))
     }
 
     @Test fun remainingAfterRepayment() {

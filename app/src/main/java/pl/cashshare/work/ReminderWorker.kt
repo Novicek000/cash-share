@@ -10,6 +10,7 @@ import pl.cashshare.R
 import pl.cashshare.data.Direction
 import pl.cashshare.data.Money
 import pl.cashshare.data.isSettled
+import pl.cashshare.data.hasEnded
 import pl.cashshare.data.periods
 import pl.cashshare.data.remaining
 import pl.cashshare.data.toDwr
@@ -57,7 +58,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     Notifications.show(ctx, (debt.id * 10 + if (due == now) 1 else 0).toInt(), title, text, debt.id)
                 }
             }
-            if (debt.monthly && debt.endDate == null) {
+            if (debt.monthly && !debt.hasEnded(now)) {
                 val start = debt.startDate.toLocalDate()
                 val p = debt.periods(now)
                 val lastCharge = start.plusMonths(p - 1)

@@ -82,7 +82,7 @@
     <string name="remind">Hatırlat</string>
     <string name="remind_sms">SMS</string>
     <string name="remind_share_title">Hatırlatma gönder</string>
-    <string name="remind_message">Merhaba %1$s! Küçük bir hatırlatma:\n%2$s\nTeşekkürler! 🙂</string>
+    <string name="remind_message">Selam, hatırlatma: %1$s</string>
     <string name="settled">Ödenmiş</string>
     <string name="monthly_amount">%1$s / ay</string>
     <string name="due_on">Son tarih: %1$s</string>
@@ -127,6 +127,9 @@
     <string name="monthly_debt">Aylık borç</string>
     <string name="monthly_debt_desc">Her ay tutarı ekler, örn. ortak abonelik</string>
     <string name="first_instalment">İlk taksit: %1$s</string>
+    <string name="last_instalment">Son taksit: %1$s</string>
+    <string name="set_last_instalment">Ne zamana kadar? (isteğe bağlı)</string>
+    <string name="last_instalment_label">Son taksit</string>
     <string name="set_due_date">Son tarih belirle</string>
     <string name="all_clear">Her şey ödendi!</string>
     <string name="all_clear_desc">Açık borç yok.</string>
@@ -209,7 +212,8 @@
     <string name="install">Yükle</string>
     <string name="downloading">İndiriliyor…</string>
     <string name="remind_everyone">Herkese hatırlat</string>
-    <string name="remind_group_message">Merhaba! Küçük bir hatırlatma: %1$s\n%2$s\nTeşekkürler! 🙂</string>
+    <string name="remind_group_message">Selam, hatırlatma: %1$s</string>
+    <string name="remind_no_phone">Numarası yok, SMS\'te değil: %1$s</string>
     <string name="next_on">sonraki %1$s</string>
     <plurals name="debts_count">
         <item quantity="one">%d borç</item>
