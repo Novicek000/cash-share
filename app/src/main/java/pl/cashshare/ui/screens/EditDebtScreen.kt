@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -141,11 +142,13 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
     var monthly by rememberSaveable { mutableStateOf(false) }
     var startDate by rememberSaveable { mutableStateOf(LocalDate.now().toEpochDay()) }
     var dueDate by rememberSaveable { mutableStateOf<Long?>(null) }
+    var endDate by rememberSaveable { mutableStateOf<Long?>(null) }
     var note by rememberSaveable { mutableStateOf("") }
 
     var pickCurrency by remember { mutableStateOf(false) }
     var pickDue by remember { mutableStateOf(false) }
     var pickStart by remember { mutableStateOf(false) }
+    var pickEnd by remember { mutableStateOf(false) }
     var peopleMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(debtId) {
@@ -161,6 +164,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                 monthly = d.monthly
                 startDate = d.startDate.toLocalDate().toEpochDay()
                 dueDate = d.dueDate?.toLocalDate()?.toEpochDay()
+                endDate = d.endDate?.toLocalDate()?.toEpochDay()
                 note = d.note
                 loaded = true
             }
@@ -191,6 +195,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
         monthly = first.monthly
         startDate = first.startDate.toLocalDate().toEpochDay()
         dueDate = first.dueDate?.toLocalDate()?.toEpochDay()
+        endDate = first.endDate?.toLocalDate()?.toEpochDay()
         note = first.note
         loaded = true
     }
@@ -448,6 +453,22 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                     label = { Text(stringResource(R.string.first_instalment, LocalDate.ofEpochDay(startDate).format(fmt))) },
                     leadingIcon = { Icon(Icons.Default.CalendarMonth, null) },
                 )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AssistChip(
+                        onClick = { pickEnd = true },
+                        label = {
+                            Text(
+                                endDate?.let { stringResource(R.string.last_instalment, LocalDate.ofEpochDay(it).format(fmt)) }
+                                    ?: stringResource(R.string.set_last_instalment),
+                            )
+                        },
+                        leadingIcon = { Icon(Icons.Default.EventBusy, null) },
+                        modifier = Modifier.testTag("pickEnd"),
+                    )
+                    if (endDate != null) {
+                        IconButton(onClick = { endDate = null }) { Icon(Icons.Default.Close, stringResource(R.string.clear)) }
+                    }
+                }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AssistChip(
@@ -487,6 +508,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                     scope.launch(Dispatchers.Main.immediate) {
                         val startMillis = LocalDate.ofEpochDay(startDate).toEpochMillis()
                         val dueMillis = dueDate?.let { LocalDate.ofEpochDay(it).toEpochMillis() }
+                        val endMillis = endDate?.takeIf { monthly && it >= startDate }?.let { LocalDate.ofEpochDay(it).toEpochMillis() }
                         if (editingGroup) {
                             val ids = allPeople.map { p ->
                                 if (p.id != 0L) p.id
@@ -509,7 +531,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                                         monthly = monthly,
                                         startDate = if (monthly) startMillis else base.startDate,
                                         dueDate = if (monthly) null else dueMillis,
-                                        endDate = if (monthly) base.endDate else null,
+                                        endDate = endMillis,
                                         note = note.trim(),
                                         groupId = gid,
                                     )
@@ -527,7 +549,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                                     monthly = monthly,
                                     startDate = if (monthly) startMillis else base.startDate,
                                     dueDate = if (monthly) null else dueMillis,
-                                    endDate = if (monthly) base.endDate else null,
+                                    endDate = endMillis,
                                     note = note.trim(),
                                 ),
                             )
@@ -551,6 +573,7 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                                             monthly = monthly,
                                             startDate = if (monthly) startMillis else System.currentTimeMillis(),
                                             dueDate = if (monthly) null else dueMillis,
+                                            endDate = endMillis,
                                             note = note.trim(),
                                             groupId = groupId,
                                         ),
@@ -581,6 +604,13 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
         DatePickerModal(dueDate?.let { LocalDate.ofEpochDay(it) } ?: LocalDate.now().plusWeeks(1), onDismiss = { pickDue = false }) {
             pickDue = false
             if (it != null) dueDate = it.toEpochDay()
+        }
+    }
+    if (pickEnd) {
+        val initial = endDate?.let { LocalDate.ofEpochDay(it) } ?: LocalDate.ofEpochDay(startDate).plusMonths(5)
+        DatePickerModal(initial, onDismiss = { pickEnd = false }) {
+            pickEnd = false
+            if (it != null) endDate = maxOf(it.toEpochDay(), startDate)
         }
     }
     if (pickStart) {

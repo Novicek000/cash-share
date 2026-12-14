@@ -127,6 +127,9 @@
     <string name="monthly_debt">毎月の借り</string>
     <string name="monthly_debt_desc">毎月金額を加算（例：共有サブスク）</string>
     <string name="first_instalment">初回：%1$s</string>
+    <string name="last_instalment">最終回：%1$s</string>
+    <string name="set_last_instalment">いつまで？（任意）</string>
+    <string name="last_instalment_label">最終回</string>
     <string name="set_due_date">期限を設定</string>
     <string name="all_clear">すべて精算済み！</string>
     <string name="all_clear_desc">未精算の借り貸しはありません。</string>

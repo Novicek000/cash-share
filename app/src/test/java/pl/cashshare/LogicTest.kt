@@ -13,6 +13,8 @@ import pl.cashshare.data.Person
 import pl.cashshare.data.PersonWithDebts
 import pl.cashshare.data.Repayment
 import pl.cashshare.data.entries
+import pl.cashshare.data.hasEnded
+import pl.cashshare.data.isSettled
 import pl.cashshare.data.nextInstalment
 import pl.cashshare.data.periods
 import pl.cashshare.data.remaining
@@ -66,6 +68,18 @@ class LogicTest {
         assertEquals(1L, d.periods(LocalDate.of(2027, 1, 10)))
         assertEquals(LocalDate.of(2027, 2, 10), d.nextInstalment(LocalDate.of(2027, 1, 15)))
         assertEquals(3L, d.periods(LocalDate.of(2027, 3, 10)))
+    }
+
+    @Test fun monthlyWithPlannedEnd() {
+        val d = Debt(personId = 1, direction = 1, title = "Internet", amountMinor = 2000, currency = "PLN", monthly = true,
+            startDate = LocalDate.of(2027, 1, 10).toEpochMillis(), endDate = LocalDate.of(2027, 3, 10).toEpochMillis())
+        assertEquals(LocalDate.of(2027, 2, 10), d.nextInstalment(LocalDate.of(2027, 1, 15)))
+        assertFalse(d.hasEnded(LocalDate.of(2027, 2, 15)))
+        assertEquals(3L, d.periods(LocalDate.of(2027, 6, 1)))
+        assertNull(d.nextInstalment(LocalDate.of(2027, 3, 10)))
+        assertTrue(d.hasEnded(LocalDate.of(2027, 3, 10)))
+        val open = d.copy(endDate = null)
+        assertFalse(open.hasEnded(LocalDate.of(2030, 1, 1)))
     }
 
     @Test fun remainingAfterRepayment() {

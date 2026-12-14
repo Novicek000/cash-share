@@ -127,6 +127,9 @@
     <string name="monthly_debt">Monatliche Schuld</string>
     <string name="monthly_debt_desc">Fügt den Betrag jeden Monat hinzu, z. B. geteiltes Abo</string>
     <string name="first_instalment">Erste Rate: %1$s</string>
+    <string name="last_instalment">Letzte Rate: %1$s</string>
+    <string name="set_last_instalment">Bis wann? (optional)</string>
+    <string name="last_instalment_label">Letzte Rate</string>
     <string name="set_due_date">Fälligkeitsdatum festlegen</string>
     <string name="all_clear">Alles beglichen!</string>
     <string name="all_clear_desc">Keine offenen Schulden in beide Richtungen.</string>

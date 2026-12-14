@@ -127,6 +127,9 @@
     <string name="monthly_debt">每月债务</string>
     <string name="monthly_debt_desc">每月累加金额，例如共享订阅</string>
     <string name="first_instalment">首期：%1$s</string>
+    <string name="last_instalment">最后一期：%1$s</string>
+    <string name="set_last_instalment">到什么时候？（可选）</string>
+    <string name="last_instalment_label">最后一期</string>
     <string name="set_due_date">设置到期日</string>
     <string name="all_clear">全部结清！</string>
     <string name="all_clear_desc">没有未结清的债务。</string>

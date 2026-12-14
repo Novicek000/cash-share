@@ -127,6 +127,9 @@
     <string name="monthly_debt">Aylık borç</string>
     <string name="monthly_debt_desc">Her ay tutarı ekler, örn. ortak abonelik</string>
     <string name="first_instalment">İlk taksit: %1$s</string>
+    <string name="last_instalment">Son taksit: %1$s</string>
+    <string name="set_last_instalment">Ne zamana kadar? (isteğe bağlı)</string>
+    <string name="last_instalment_label">Son taksit</string>
     <string name="set_due_date">Son tarih belirle</string>
     <string name="all_clear">Her şey ödendi!</string>
     <string name="all_clear_desc">Açık borç yok.</string>

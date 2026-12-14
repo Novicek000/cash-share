@@ -127,6 +127,9 @@
     <string name="monthly_debt">Dług miesięczny</string>
     <string name="monthly_debt_desc">Co miesiąc dolicza kwotę, np. wspólna subskrypcja</string>
     <string name="first_instalment">Pierwsza rata: %1$s</string>
+    <string name="last_instalment">Ostatnia rata: %1$s</string>
+    <string name="set_last_instalment">Do kiedy? (opcjonalnie)</string>
+    <string name="last_instalment_label">Ostatnia rata</string>
     <string name="set_due_date">Ustaw termin spłaty</string>
     <string name="all_clear">Wszystko rozliczone!</string>
     <string name="all_clear_desc">Brak otwartych długów w żadną stronę.</string>

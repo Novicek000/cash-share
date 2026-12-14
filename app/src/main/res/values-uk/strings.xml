@@ -127,6 +127,9 @@
     <string name="monthly_debt">Щомісячний борг</string>
     <string name="monthly_debt_desc">Щомісяця додає суму, напр. спільна підписка</string>
     <string name="first_instalment">Перший платіж: %1$s</string>
+    <string name="last_instalment">Останній платіж: %1$s</string>
+    <string name="set_last_instalment">До коли? (необов\'язково)</string>
+    <string name="last_instalment_label">Останній платіж</string>
     <string name="set_due_date">Встановити термін</string>
     <string name="all_clear">Усе розраховано!</string>
     <string name="all_clear_desc">Немає відкритих боргів.</string>

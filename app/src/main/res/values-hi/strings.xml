@@ -127,6 +127,9 @@
     <string name="monthly_debt">मासिक कर्ज़</string>
     <string name="monthly_debt_desc">हर महीने राशि जोड़ता है, जैसे साझा सदस्यता</string>
     <string name="first_instalment">पहली किस्त: %1$s</string>
+    <string name="last_instalment">अंतिम किस्त: %1$s</string>
+    <string name="set_last_instalment">कब तक? (वैकल्पिक)</string>
+    <string name="last_instalment_label">अंतिम किस्त</string>
     <string name="set_due_date">नियत तिथि सेट करें</string>
     <string name="all_clear">सब चुकता!</string>
     <string name="all_clear_desc">कोई खुला कर्ज़ नहीं है।</string>

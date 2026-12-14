@@ -128,6 +128,9 @@
     <string name="monthly_debt">Monthly debt</string>
     <string name="monthly_debt_desc">Adds the amount every month, e.g. a shared subscription</string>
     <string name="first_instalment">First instalment: %1$s</string>
+    <string name="last_instalment">Last instalment: %1$s</string>
+    <string name="set_last_instalment">Until when? (optional)</string>
+    <string name="last_instalment_label">Last instalment</string>
     <string name="set_due_date">Set due date</string>
     <string name="all_clear">All clear!</string>
     <string name="all_clear_desc">No open debts in either direction.</string>

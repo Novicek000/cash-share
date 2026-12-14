@@ -127,6 +127,9 @@
     <string name="monthly_debt">Dette mensuelle</string>
     <string name="monthly_debt_desc">Ajoute le montant chaque mois, ex. un abonnement partagé</string>
     <string name="first_instalment">Première échéance : %1$s</string>
+    <string name="last_instalment">Dernière échéance : %1$s</string>
+    <string name="set_last_instalment">Jusqu\'à quand ? (facultatif)</string>
+    <string name="last_instalment_label">Dernière échéance</string>
     <string name="set_due_date">Définir une échéance</string>
     <string name="all_clear">Tout est réglé !</string>
     <string name="all_clear_desc">Aucune dette en cours dans un sens ou dans l\'autre.</string>

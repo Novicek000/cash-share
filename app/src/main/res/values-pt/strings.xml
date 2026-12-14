@@ -127,6 +127,9 @@
     <string name="monthly_debt">Dívida mensal</string>
     <string name="monthly_debt_desc">Soma o valor todo mês, ex.: assinatura compartilhada</string>
     <string name="first_instalment">Primeira parcela: %1$s</string>
+    <string name="last_instalment">Última parcela: %1$s</string>
+    <string name="set_last_instalment">Até quando? (opcional)</string>
+    <string name="last_instalment_label">Última parcela</string>
     <string name="set_due_date">Definir vencimento</string>
     <string name="all_clear">Tudo quitado!</string>
     <string name="all_clear_desc">Nenhuma dívida em aberto.</string>

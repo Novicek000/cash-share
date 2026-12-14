@@ -127,6 +127,9 @@
     <string name="monthly_debt">Deuda mensual</string>
     <string name="monthly_debt_desc">Suma el importe cada mes, p. ej. una suscripción compartida</string>
     <string name="first_instalment">Primera cuota: %1$s</string>
+    <string name="last_instalment">Última cuota: %1$s</string>
+    <string name="set_last_instalment">¿Hasta cuándo? (opcional)</string>
+    <string name="last_instalment_label">Última cuota</string>
     <string name="set_due_date">Fijar fecha límite</string>
     <string name="all_clear">¡Todo saldado!</string>
     <string name="all_clear_desc">No hay deudas abiertas en ningún sentido.</string>

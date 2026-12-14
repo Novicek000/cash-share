@@ -127,6 +127,9 @@
     <string name="monthly_debt">Měsíční dluh</string>
     <string name="monthly_debt_desc">Každý měsíc připočte částku, např. sdílené předplatné</string>
     <string name="first_instalment">První splátka: %1$s</string>
+    <string name="last_instalment">Poslední splátka: %1$s</string>
+    <string name="set_last_instalment">Do kdy? (volitelné)</string>
+    <string name="last_instalment_label">Poslední splátka</string>
     <string name="set_due_date">Nastavit splatnost</string>
     <string name="all_clear">Vše vyrovnáno!</string>
     <string name="all_clear_desc">Žádné otevřené dluhy.</string>

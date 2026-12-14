@@ -85,11 +85,18 @@ fun Debt.periods(now: LocalDate = today()): Long {
 }
 
 fun Debt.nextInstalment(now: LocalDate = today()): LocalDate? {
-    if (!monthly || endDate != null) return null
+    if (!monthly) return null
     val start = startDate.toLocalDate()
-    if (now.isBefore(start)) return start
-    return start.plusMonths(periods(now))
+    val next = if (now.isBefore(start)) start else start.plusMonths(periods(now))
+    val end = endDate?.toLocalDate()
+    return if (end != null && next.isAfter(end)) null else next
 }
+
+/**
+ * A monthly debt has ended when no further instalment will be charged: either it was
+ * stopped, or its planned last instalment (endDate) has already been charged.
+ */
+fun Debt.hasEnded(now: LocalDate = today()): Boolean = monthly && endDate != null && nextInstalment(now) == null
 
 val DebtWithRepayments.total: Long get() = debt.amountMinor * debt.periods()
 val DebtWithRepayments.paid: Long get() = repayments.sumOf { it.amountMinor }
@@ -97,7 +104,7 @@ val DebtWithRepayments.remaining: Long get() = (total - paid).coerceAtLeast(0)
 val DebtWithRepayments.progress: Float get() = if (total <= 0) 1f else (paid.toFloat() / total).coerceIn(0f, 1f)
 
 /** A debt is settled (archived) when fully repaid and, for monthly debts, the subscription has ended. */
-val DebtWithRepayments.isSettled: Boolean get() = remaining <= 0 && (!debt.monthly || debt.endDate != null)
+val DebtWithRepayments.isSettled: Boolean get() = remaining <= 0 && (!debt.monthly || debt.hasEnded())
 val DebtWithRepayments.isOverdue: Boolean
     get() = !isSettled && remaining > 0 && debt.dueDate != null && debt.dueDate.toLocalDate().isBefore(today())
 

@@ -127,6 +127,9 @@
     <string name="monthly_debt">Debito mensile</string>
     <string name="monthly_debt_desc">Aggiunge l\'importo ogni mese, es. un abbonamento condiviso</string>
     <string name="first_instalment">Prima rata: %1$s</string>
+    <string name="last_instalment">Ultima rata: %1$s</string>
+    <string name="set_last_instalment">Fino a quando? (facoltativo)</string>
+    <string name="last_instalment_label">Ultima rata</string>
     <string name="set_due_date">Imposta scadenza</string>
     <string name="all_clear">Tutto saldato!</string>
     <string name="all_clear_desc">Nessun debito aperto in nessuna direzione.</string>
