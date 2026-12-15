@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -53,7 +54,12 @@ class AppFlowTest {
         }
         rule.onNodeWithTag("title_0").performScrollTo().performTextInput(title)
         rule.onNodeWithTag("amount_0").performScrollTo().performTextInput(amount)
-        rule.onNodeWithTag("save").performScrollTo().performClick()
+        // The keyboard is still closing and resizing the form here; let layout settle before
+        // tapping Save, otherwise the tap can land where the button was a frame earlier.
+        rule.waitForIdle()
+        rule.onNodeWithTag("save").performScrollTo()
+        rule.waitForIdle()
+        rule.onNodeWithTag("save").assertIsEnabled().performClick()
         rule.waitUntilAtLeastOneExists(hasTestTag("add_debt"), timeout)
     }
 
