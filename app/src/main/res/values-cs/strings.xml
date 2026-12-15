@@ -233,4 +233,22 @@
         <item quantity="many">%d osoby</item>
         <item quantity="other">%d osob</item>
     </plurals>
+    <string name="update_current">Máte verzi %1$s</string>
+    <string name="update_whats_new">Co je nového</string>
+    <string name="update_now">Aktualizovat</string>
+    <string name="update_later">Později</string>
+    <string name="update_downloading">Stahování… %1$d%%</string>
+    <string name="update_installing">Instalace…</string>
+    <string name="update_failed">Aktualizace se nezdařila. Zkuste to znovu.</string>
+    <string name="update_retry">Zkusit znovu</string>
+    <string name="update_no_notes">Opravy a vylepšení</string>
+    <string name="pay_window">Platba: %1$d.–%2$d. den</string>
+    <string name="set_pay_window">Dny platby v měsíci (volitelné)</string>
+    <string name="pay_window_title">Kdy platit každý měsíc</string>
+    <string name="pay_window_value">%1$d.–%2$d. den</string>
+    <string name="pay_window_desc">Každý měsíc se splátka přidá %1$d. den a má být zaplacena do %2$d. dne.</string>
+    <string name="pay_window_label">Platba každý měsíc</string>
+    <string name="pay_by">Zaplatit do</string>
+    <string name="widget_add">Přidat</string>
+    <string name="widget_more">+%1$d další</string>
 </resources>

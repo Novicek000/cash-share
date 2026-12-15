@@ -1,5 +1,6 @@
 package pl.cashshare.ui.screens
 
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import android.app.Activity
 import androidx.compose.foundation.layout.FlowRow
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material3.AssistChip
@@ -143,6 +145,9 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
     var startDate by rememberSaveable { mutableStateOf(LocalDate.now().toEpochDay()) }
     var dueDate by rememberSaveable { mutableStateOf<Long?>(null) }
     var endDate by rememberSaveable { mutableStateOf<Long?>(null) }
+    var payFrom by rememberSaveable { mutableStateOf<Int?>(null) }
+    var payTo by rememberSaveable { mutableStateOf<Int?>(null) }
+    var pickWindow by remember { mutableStateOf(false) }
     var note by rememberSaveable { mutableStateOf("") }
 
     var pickCurrency by remember { mutableStateOf(false) }
@@ -165,6 +170,8 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                 startDate = d.startDate.toLocalDate().toEpochDay()
                 dueDate = d.dueDate?.toLocalDate()?.toEpochDay()
                 endDate = d.endDate?.toLocalDate()?.toEpochDay()
+                payFrom = d.payFromDay
+                payTo = d.payToDay
                 note = d.note
                 loaded = true
             }
@@ -196,6 +203,8 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
         startDate = first.startDate.toLocalDate().toEpochDay()
         dueDate = first.dueDate?.toLocalDate()?.toEpochDay()
         endDate = first.endDate?.toLocalDate()?.toEpochDay()
+        payFrom = first.payFromDay
+        payTo = first.payToDay
         note = first.note
         loaded = true
     }
@@ -469,6 +478,22 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                         IconButton(onClick = { endDate = null }) { Icon(Icons.Default.Close, stringResource(R.string.clear)) }
                     }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AssistChip(
+                        onClick = { pickWindow = true },
+                        label = {
+                            Text(
+                                if (payFrom != null && payTo != null) stringResource(R.string.pay_window, payFrom!!, payTo!!)
+                                else stringResource(R.string.set_pay_window),
+                            )
+                        },
+                        leadingIcon = { Icon(Icons.Default.DateRange, null) },
+                        modifier = Modifier.testTag("pickWindow"),
+                    )
+                    if (payFrom != null) {
+                        IconButton(onClick = { payFrom = null; payTo = null }) { Icon(Icons.Default.Close, stringResource(R.string.clear)) }
+                    }
+                }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AssistChip(
@@ -508,6 +533,8 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                     scope.launch(Dispatchers.Main.immediate) {
                         val startMillis = LocalDate.ofEpochDay(startDate).toEpochMillis()
                         val dueMillis = dueDate?.let { LocalDate.ofEpochDay(it).toEpochMillis() }
+                        val windowFrom = if (monthly) payFrom else null
+                        val windowTo = if (monthly) payTo else null
                         val endMillis = endDate?.takeIf { monthly && it >= startDate }?.let { LocalDate.ofEpochDay(it).toEpochMillis() }
                         if (editingGroup) {
                             val ids = allPeople.map { p ->
@@ -532,6 +559,8 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                                         startDate = if (monthly) startMillis else base.startDate,
                                         dueDate = if (monthly) null else dueMillis,
                                         endDate = endMillis,
+                                        payFromDay = windowFrom,
+                                        payToDay = windowTo,
                                         note = note.trim(),
                                         groupId = gid,
                                     )
@@ -550,6 +579,8 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                                     startDate = if (monthly) startMillis else base.startDate,
                                     dueDate = if (monthly) null else dueMillis,
                                     endDate = endMillis,
+                                        payFromDay = windowFrom,
+                                        payToDay = windowTo,
                                     note = note.trim(),
                                 ),
                             )
@@ -574,6 +605,8 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
                                             startDate = if (monthly) startMillis else System.currentTimeMillis(),
                                             dueDate = if (monthly) null else dueMillis,
                                             endDate = endMillis,
+                                        payFromDay = windowFrom,
+                                        payToDay = windowTo,
                                             note = note.trim(),
                                             groupId = groupId,
                                         ),
@@ -606,6 +639,14 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
             if (it != null) dueDate = it.toEpochDay()
         }
     }
+    if (pickWindow) {
+        PayWindowDialog(
+            initialFrom = payFrom ?: 1,
+            initialTo = payTo ?: 10,
+            onDismiss = { pickWindow = false },
+            onPicked = { f, t -> payFrom = f; payTo = t; pickWindow = false },
+        )
+    }
     if (pickEnd) {
         val initial = endDate?.let { LocalDate.ofEpochDay(it) } ?: LocalDate.ofEpochDay(startDate).plusMonths(5)
         DatePickerModal(initial, onDismiss = { pickEnd = false }) {
@@ -619,4 +660,54 @@ fun EditDebtScreen(debtId: Long, initialPersonId: Long, initialDirection: Int, o
             if (it != null) startDate = it.toEpochDay()
         }
     }
+}
+
+
+/** Picks the days of each month in which a monthly debt should be paid, e.g. 1st–10th. */
+@Composable
+private fun PayWindowDialog(initialFrom: Int, initialTo: Int, onDismiss: () -> Unit, onPicked: (Int, Int) -> Unit) {
+    var range by remember { mutableStateOf(initialFrom.toFloat()..initialTo.toFloat()) }
+    val from = range.start.roundToInt()
+    val to = range.endInclusive.roundToInt()
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.DateRange, null) },
+        title = { Text(stringResource(R.string.pay_window_title)) },
+        text = {
+            Column {
+                androidx.compose.animation.AnimatedContent(
+                    targetState = from to to,
+                    label = "window",
+                ) { (a, b) ->
+                    Text(
+                        stringResource(R.string.pay_window_value, a, b),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                androidx.compose.material3.RangeSlider(
+                    value = range,
+                    onValueChange = { range = it },
+                    valueRange = 1f..31f,
+                    steps = 29,
+                    modifier = Modifier.testTag("windowSlider"),
+                )
+                Text(
+                    stringResource(R.string.pay_window_desc, from, to),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { onPicked(from, to) }, modifier = Modifier.testTag("windowOk")) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }

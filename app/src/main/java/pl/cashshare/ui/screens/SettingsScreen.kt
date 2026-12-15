@@ -260,13 +260,8 @@ fun SettingsScreen() {
                     },
                     leadingContent = { Icon(Icons.Outlined.SystemUpdate, null) },
                     modifier = Modifier.clickable {
-                        val u = update
-                        if (u != null) {
-                            scope.launch(Dispatchers.Main.immediate) {
-                                val f = Updates.download(context, u)
-                                if (f != null) Updates.install(context, f)
-                                else runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.pageUrl))) }
-                            }
+                        if (update != null) {
+                            Updates.openScreen()
                         } else if (!checking) {
                             checking = true
                             scope.launch(Dispatchers.Main.immediate) {
@@ -274,6 +269,8 @@ fun SettingsScreen() {
                                 checking = false
                                 if (found == null) {
                                     Toast.makeText(context, R.string.up_to_date, Toast.LENGTH_SHORT).show()
+                                } else {
+                                    Updates.openScreen()
                                 }
                             }
                         }

@@ -60,6 +60,12 @@ data class Debt(
     val groupId: String? = null,
     /** Photo of the receipt, stored in the app's private files. */
     val receiptPath: String? = null,
+    /**
+     * For monthly debts: the payment window in each month (days of month, 1..31). The
+     * instalment is charged on [payFromDay] and is due by [payToDay].
+     */
+    val payFromDay: Int? = null,
+    val payToDay: Int? = null,
 )
 
 @Serializable

@@ -224,4 +224,22 @@
     <plurals name="people_in_group">
         <item quantity="other">%d 人</item>
     </plurals>
+    <string name="update_current">当前版本：%1$s</string>
+    <string name="update_whats_new">新功能</string>
+    <string name="update_now">更新</string>
+    <string name="update_later">稍后</string>
+    <string name="update_downloading">正在下载… %1$d%%</string>
+    <string name="update_installing">正在安装…</string>
+    <string name="update_failed">更新失败，请重试。</string>
+    <string name="update_retry">重试</string>
+    <string name="update_no_notes">修复与改进</string>
+    <string name="pay_window">付款：%1$d–%2$d日</string>
+    <string name="set_pay_window">每月付款日（可选）</string>
+    <string name="pay_window_title">每月何时付款</string>
+    <string name="pay_window_value">%1$d日–%2$d日</string>
+    <string name="pay_window_desc">每月%1$d日计入分期，需在%2$d日前付款。</string>
+    <string name="pay_window_label">每月付款</string>
+    <string name="pay_by">付款截止</string>
+    <string name="widget_add">添加</string>
+    <string name="widget_more">还有%1$d项</string>
 </resources>

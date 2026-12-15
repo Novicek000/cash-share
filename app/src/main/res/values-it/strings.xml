@@ -230,4 +230,22 @@
         <item quantity="many">%d persone</item>
         <item quantity="other">%d persone</item>
     </plurals>
+    <string name="update_current">Hai la versione %1$s</string>
+    <string name="update_whats_new">Novità</string>
+    <string name="update_now">Aggiorna</string>
+    <string name="update_later">Più tardi</string>
+    <string name="update_downloading">Download… %1$d%%</string>
+    <string name="update_installing">Installazione…</string>
+    <string name="update_failed">Aggiornamento non riuscito. Riprova.</string>
+    <string name="update_retry">Riprova</string>
+    <string name="update_no_notes">Correzioni e miglioramenti</string>
+    <string name="pay_window">Pagamento: giorni %1$d–%2$d</string>
+    <string name="set_pay_window">Giorni di pagamento nel mese (facoltativo)</string>
+    <string name="pay_window_title">Quando pagare ogni mese</string>
+    <string name="pay_window_value">Giorni %1$d–%2$d</string>
+    <string name="pay_window_desc">Ogni mese la rata viene aggiunta il giorno %1$d e va pagata entro il giorno %2$d.</string>
+    <string name="pay_window_label">Pagamento mensile</string>
+    <string name="pay_by">Pagare entro</string>
+    <string name="widget_add">Aggiungi</string>
+    <string name="widget_more">+%1$d altri</string>
 </resources>

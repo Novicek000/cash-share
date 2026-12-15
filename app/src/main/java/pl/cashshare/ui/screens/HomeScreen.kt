@@ -475,7 +475,6 @@ private fun GroupCard(entry: Entry.GroupEntry, defaultCurrency: String, directio
 
 @Composable
 fun UpdateBanner(info: UpdateInfo, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         shape = MaterialTheme.shapes.large,
@@ -489,35 +488,8 @@ fun UpdateBanner(info: UpdateInfo, modifier: Modifier = Modifier) {
                 Text(stringResource(R.string.update_available_text), style = MaterialTheme.typography.bodySmall)
             }
             Spacer(Modifier.width(8.dp))
-            val apk by Updates.downloaded.collectAsStateWithLifecycle()
-            val busy by Updates.downloading.collectAsStateWithLifecycle()
-            val scope = rememberCoroutineScope()
-            FilledTonalButton(
-                enabled = !busy,
-                onClick = {
-                    val file = apk
-                    if (file != null) {
-                        Updates.install(context, file)
-                    } else {
-                        scope.launch(Dispatchers.Main.immediate) {
-                            val f = Updates.download(context, info)
-                            if (f != null) Updates.install(context, f)
-                            else runCatching {
-                                context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(info.pageUrl)))
-                            }
-                        }
-                    }
-                },
-            ) {
-                Text(
-                    stringResource(
-                        when {
-                            busy -> R.string.downloading
-                            apk != null -> R.string.install
-                            else -> R.string.download
-                        },
-                    ),
-                )
+            FilledTonalButton(onClick = { Updates.openScreen() }) {
+                Text(stringResource(R.string.update_now))
             }
         }
     }

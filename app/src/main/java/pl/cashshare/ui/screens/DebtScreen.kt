@@ -89,7 +89,10 @@ import pl.cashshare.data.Direction
 import pl.cashshare.data.Money
 import pl.cashshare.data.Repayment
 import pl.cashshare.data.isSettled
+import pl.cashshare.data.currentPayDeadline
 import pl.cashshare.data.hasEnded
+import pl.cashshare.data.hasPayWindow
+import pl.cashshare.data.isOverdue
 import pl.cashshare.data.nextInstalment
 import pl.cashshare.data.paid
 import pl.cashshare.data.periods
@@ -238,6 +241,16 @@ fun DebtScreen(debtId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenPerso
                             LabeledValue(stringResource(R.string.months_charged), debt.periods().toString())
                             debt.nextInstalment()?.let { LabeledValue(stringResource(R.string.next_instalment), it.format(fmt)) }
                             debt.endDate?.let { LabeledValue(stringResource(R.string.last_instalment_label), it.toLocalDate().format(fmt)) }
+                            if (debt.hasPayWindow) {
+                                LabeledValue(stringResource(R.string.pay_window_label), stringResource(R.string.pay_window_value, debt.payFromDay!!, debt.payToDay!!))
+                                debt.currentPayDeadline()?.let {
+                                    LabeledValue(
+                                        stringResource(R.string.pay_by),
+                                        it.format(fmt),
+                                        color = if (d.isOverdue) MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified,
+                                    )
+                                }
+                            }
                         }
                         debt.dueDate?.let { LabeledValue(stringResource(R.string.due_date), it.toLocalDate().format(fmt)) }
                         LabeledValue(stringResource(R.string.created), debt.createdAt.toLocalDate().format(fmt))

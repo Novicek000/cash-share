@@ -50,6 +50,10 @@
         </provider>
 
         <receiver
+            android:name=".util.InstallReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".widget.CashWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_name">

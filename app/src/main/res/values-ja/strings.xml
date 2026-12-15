@@ -224,4 +224,22 @@
     <plurals name="people_in_group">
         <item quantity="other">%d 人</item>
     </plurals>
+    <string name="update_current">現在のバージョン：%1$s</string>
+    <string name="update_whats_new">新機能</string>
+    <string name="update_now">アップデート</string>
+    <string name="update_later">あとで</string>
+    <string name="update_downloading">ダウンロード中… %1$d%%</string>
+    <string name="update_installing">インストール中…</string>
+    <string name="update_failed">アップデートに失敗しました。もう一度お試しください。</string>
+    <string name="update_retry">再試行</string>
+    <string name="update_no_notes">修正と改善</string>
+    <string name="pay_window">支払い：%1$d日〜%2$d日</string>
+    <string name="set_pay_window">毎月の支払日（任意）</string>
+    <string name="pay_window_title">毎月いつ支払うか</string>
+    <string name="pay_window_value">%1$d日〜%2$d日</string>
+    <string name="pay_window_desc">毎月%1$d日に追加され、%2$d日までに支払います。</string>
+    <string name="pay_window_label">毎月の支払い</string>
+    <string name="pay_by">支払期限</string>
+    <string name="widget_add">追加</string>
+    <string name="widget_more">他%1$d件</string>
 </resources>

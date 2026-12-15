@@ -39,7 +39,22 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: ./gradlew connectedDebugAndroidTest --stacktrace
+          script: |
+            ./gradlew connectedDebugAndroidTest --stacktrace -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true
+            adb exec-out run-as pl.cashshare tar cf - files/widget-shots > widget-shots.tar || true
+
+      - name: Publish widget screenshots (for review before release)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p shots && tar xf widget-shots.tar -C shots 2>/dev/null || true
+          ls shots/files/widget-shots/*.png > /dev/null 2>&1 || exit 0
+          (cd shots/files/widget-shots && zip -q "$GITHUB_WORKSPACE/widget-shots.zip" *.png)
+          gh release view widget-preview > /dev/null 2>&1 || gh release create widget-preview --prerelease --latest=false \
+            --title "Widget preview (CI)" --notes "Screenshots of the home screen widget rendered on the CI emulator."
+          gh release upload widget-preview widget-shots.zip --clobber || { sleep 10; gh release upload widget-preview widget-shots.zip --clobber; }
 
       - name: Show test failures
         if: failure()
@@ -116,9 +131,15 @@ jobs:
           if gh release view "v${VERSION}" > /dev/null 2>&1; then
             echo "Release v${VERSION} already exists"
           else
+            # "What's new" shown in the app comes from changelog/<version>.md (## en / ## pl ... sections).
+            if [ -f "changelog/${VERSION}.md" ]; then
+              NOTES=(--notes-file "changelog/${VERSION}.md")
+            else
+              NOTES=(--generate-notes)
+            fi
             gh release create "v${VERSION}" "CashShare-${VERSION}.apk" \
               --target "${GITHUB_SHA}" \
               --title "Cash Share ${VERSION}" \
-              --generate-notes \
+              "${NOTES[@]}" \
               --latest
           fi
