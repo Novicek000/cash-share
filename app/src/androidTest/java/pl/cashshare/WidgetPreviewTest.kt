@@ -64,7 +64,7 @@ class WidgetPreviewTest {
     @Test fun renderAllSizes() {
         val instr = InstrumentationRegistry.getInstrumentation()
         val app = instr.targetContext
-        val dir = File(app.getExternalFilesDir(null), "widget-shots").apply { deleteRecursively(); mkdirs() }
+        val dir = File(app.filesDir, "widget-shots").apply { deleteRecursively(); mkdirs() }
         var count = 0
         for (night in listOf(false, true)) {
             val conf = Configuration(app.resources.configuration).apply {
