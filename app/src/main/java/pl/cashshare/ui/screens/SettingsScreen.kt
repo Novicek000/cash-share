@@ -1,5 +1,17 @@
 package pl.cashshare.ui.screens
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,9 +21,6 @@ import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import pl.cashshare.util.AppLock
@@ -150,24 +159,9 @@ fun SettingsScreen() {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.theme)) },
                     leadingContent = { Icon(Icons.Outlined.Palette, null) },
-                    supportingContent = {
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                            listOf(
-                                Triple(0, R.string.theme_system, Icons.Outlined.BrightnessAuto),
-                                Triple(1, R.string.theme_light, Icons.Outlined.LightMode),
-                                Triple(2, R.string.theme_dark, Icons.Outlined.DarkMode),
-                            ).forEachIndexed { i, (mode, label, icon) ->
-                                SegmentedButton(
-                                    selected = settings.themeMode == mode,
-                                    onClick = { repo.settings.setThemeMode(mode) },
-                                    shape = SegmentedButtonDefaults.itemShape(i, 3),
-                                    icon = { Icon(icon, null) },
-                                ) { Text(stringResource(label), maxLines = 1) }
-                            }
-                        }
-                    },
                 )
             }
+            item { ThemePicker(settings.themeMode) { repo.settings.setThemeMode(it) } }
             item { SectionTitle(stringResource(R.string.settings_security)) }
             item {
                 ListItem(
@@ -358,5 +352,46 @@ fun SettingsScreen() {
             },
             dismissButton = { TextButton(onClick = { pendingImport = null }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+}
+
+
+/** Theme choice: full-width connected toggle buttons (icon above label) so no label is cut off. */
+@Composable
+fun ThemePicker(themeMode: Int, onPick: (Int) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(androidx.compose.material3.ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
+        val modes = listOf(
+            Triple(0, R.string.theme_system, Icons.Outlined.BrightnessAuto),
+            Triple(1, R.string.theme_light, Icons.Outlined.LightMode),
+            Triple(2, R.string.theme_dark, Icons.Outlined.DarkMode),
+        )
+        modes.forEachIndexed { i, (mode, label, icon) ->
+            androidx.compose.material3.ToggleButton(
+                checked = themeMode == mode,
+                onCheckedChange = { onPick(mode) },
+                shapes = when (i) {
+                    0 -> androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    modes.lastIndex -> androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 10.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 72.dp).semantics { role = Role.RadioButton }
+                    .testTag("theme_$mode"),
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(icon, null)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        stringResource(label),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
     }
 }
