@@ -208,12 +208,19 @@ fun GroupScreen(groupId: String, onEdit: (String) -> Unit, onBack: () -> Unit, o
                                 if (done) {
                                     Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary)
                                 } else {
-                                    Text(
-                                        debts.remainingByCurrency().formatJoined(settings.currency),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    if (!owe) {
+                                    // Monthly debt paid up for now: nothing to remind about.
+                                    val paidUp = debts.all { it.remaining <= 0 }
+                                    if (paidUp) {
+                                        Icon(Icons.Default.Check, stringResource(R.string.fully_paid), tint = MaterialTheme.colorScheme.primary)
+                                        Spacer(Modifier.width(8.dp))
+                                    } else {
+                                        Text(
+                                            debts.remainingByCurrency().formatJoined(settings.currency),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                    }
+                                    if (!owe && !paidUp) {
                                         IconButton(onClick = {
                                             val text = Remind.message(context, debts)
                                             val phone = person.phone
