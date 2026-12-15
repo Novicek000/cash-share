@@ -1,25 +1,41 @@
 package pl.cashshare.util
 
 import android.content.Context
+import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.os.Build
 import androidx.core.content.FileProvider
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import pl.cashshare.BuildConfigInfo
 import java.net.HttpURLConnection
 import java.net.URL
 
-data class UpdateInfo(val version: String, val apkUrl: String, val pageUrl: String)
+data class UpdateInfo(val version: String, val apkUrl: String, val pageUrl: String, val notes: String = "")
+
+/** Where the in-app update is: shown on the full-screen update page. */
+sealed interface UpdateStatus {
+    data object Idle : UpdateStatus
+    /** [progress] is 0..1, or null while the size is unknown. */
+    data class Downloading(val progress: Float?) : UpdateStatus
+    data object Installing : UpdateStatus
+    /** The system needs the user to confirm the install; the page starts [intent]. */
+    data class NeedsConfirmation(val intent: Intent) : UpdateStatus
+    data object Failed : UpdateStatus
+}
 
 /** Checks the GitHub Releases of the app's repository for a newer version. */
 object Updates {
@@ -32,6 +48,7 @@ object Updates {
     private const val KEY_APK = "apk"
     private const val KEY_PAGE = "page"
     private const val KEY_NOTIFIED = "notified"
+    private const val KEY_NOTES = "notes"
     private const val DAY = 24L * 60 * 60 * 1000
 
     private val _available = MutableStateFlow<UpdateInfo?>(null)
@@ -45,12 +62,102 @@ object Updates {
     val downloading: StateFlow<Boolean> = _downloading.asStateFlow()
 
     private const val KEY_AUTO_OPENED = "auto_opened"
+    const val ACTION_INSTALL_STATUS = "pl.cashshare.action.INSTALL_STATUS"
+
+    private val _status = MutableStateFlow<UpdateStatus>(UpdateStatus.Idle)
+    val status: StateFlow<UpdateStatus> = _status.asStateFlow()
+
+    /** Whether the full-screen update page is open. */
+    private val _screen = MutableStateFlow(false)
+    val screen: StateFlow<Boolean> = _screen.asStateFlow()
+
+    fun openScreen() { _screen.value = true }
+
+    fun closeScreen() {
+        _screen.value = false
+        val st = _status.value
+        if (st is UpdateStatus.Failed || st is UpdateStatus.NeedsConfirmation) _status.value = UpdateStatus.Idle
+    }
+
+    fun setStatus(status: UpdateStatus) { _status.value = status }
+
+    /**
+     * Downloads (with progress) and installs [info] via PackageInstaller, falling back to the
+     * system installer intent. The status is reported through [status].
+     */
+    suspend fun downloadAndInstall(context: Context, info: UpdateInfo) {
+        val st = _status.value
+        if (st is UpdateStatus.Downloading || st is UpdateStatus.Installing) return
+        _status.value = UpdateStatus.Downloading(null)
+        val apk = download(context, info)
+        if (apk == null) {
+            _status.value = UpdateStatus.Failed
+            return
+        }
+        _status.value = UpdateStatus.Installing
+        val ok = withContext(Dispatchers.IO) { runCatching { installSession(context, apk) }.isSuccess }
+        if (!ok) {
+            if (install(context, apk)) _status.value = UpdateStatus.Idle else _status.value = UpdateStatus.Failed
+        }
+    }
+
+    private fun installSession(context: Context, apk: File) {
+        val installer = context.packageManager.packageInstaller
+        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+        params.setAppPackageName(context.packageName)
+        val id = installer.createSession(params)
+        try {
+            installer.openSession(id).use { session ->
+                session.openWrite("base.apk", 0, apk.length()).use { out ->
+                    apk.inputStream().use { it.copyTo(out) }
+                    session.fsync(out)
+                }
+                val intent = Intent(context, InstallReceiver::class.java).setAction(ACTION_INSTALL_STATUS)
+                val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                    (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                session.commit(PendingIntent.getBroadcast(context, id, intent, flags).intentSender)
+            }
+        } catch (e: Exception) {
+            runCatching { installer.abandonSession(id) }
+            throw e
+        }
+    }
+
+    /** Release notes in the user's language: the "## <lang>" section, else "## en", else all of it. */
+    fun notesFor(body: String, language: String = java.util.Locale.getDefault().language): List<String> {
+        val sections = mutableMapOf<String, MutableList<String>>()
+        var current: String? = null
+        val loose = mutableListOf<String>()
+        body.lines().forEach { raw ->
+            val line = raw.trim()
+            val header = Regex("^##\\s+([a-zA-Z]{2})\\s*$").find(line)
+            when {
+                header != null -> { current = header.groupValues[1].lowercase(); sections.getOrPut(current!!) { mutableListOf() } }
+                line.isEmpty() || line.startsWith("#") || line.startsWith("<!--") -> Unit
+                current != null -> sections.getValue(current!!).add(clean(line))
+                else -> loose.add(clean(line))
+            }
+        }
+        return (sections[language] ?: sections["en"] ?: loose.filterNot { it.startsWith("Full Changelog") })
+            .filter { it.isNotBlank() }
+    }
+
+    private fun clean(line: String): String = line
+        .removePrefix("- ").removePrefix("* ").removePrefix("• ")
+        .replace(Regex("\\s+by @\\S+ in https://\\S+"), "")
+        .replace(Regex("\\*\\*(.+?)\\*\\*"), "$1")
+        .replace(Regex("\\[(.+?)]\\(.+?\\)"), "$1")
+        .trim()
 
     private fun apkFile(context: Context, version: String) =
         File(File(context.cacheDir, "updates"), "CashShare-$version.apk")
 
     /** Downloads the APK of [info] into the cache (once). Returns the file or null on failure. */
-    suspend fun download(context: Context, info: UpdateInfo): File? = withContext(Dispatchers.IO) {
+    private val downloadLock = kotlinx.coroutines.sync.Mutex()
+
+    suspend fun download(context: Context, info: UpdateInfo): File? = downloadLock.withLock { downloadLocked(context, info) }
+
+    private suspend fun downloadLocked(context: Context, info: UpdateInfo): File? = withContext(Dispatchers.IO) {
         val target = apkFile(context, info.version)
         if (target.exists() && target.length() > 0) {
             _downloaded.value = target
@@ -83,7 +190,29 @@ object Updates {
             }
             try {
                 if (conn.responseCode != 200) return@withContext null
-                conn.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                val length = conn.contentLengthLong
+                conn.inputStream.use { input ->
+                    tmp.outputStream().use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        var done = 0L
+                        var lastShown = -1
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            done += n
+                            if (length > 0) {
+                                val pct = (done * 100 / length).toInt()
+                                if (pct != lastShown) {
+                                    lastShown = pct
+                                    if (_status.value is UpdateStatus.Downloading) {
+                                        _status.value = UpdateStatus.Downloading(done.toFloat() / length)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             } finally {
                 conn.disconnect()
             }
@@ -125,7 +254,12 @@ object Updates {
         val v = prefs.getString(KEY_VERSION, null)
         val current = BuildConfigInfo.versionName(context)
         _available.value = if (v != null && isNewer(v, current)) {
-            UpdateInfo(v, prefs.getString(KEY_APK, null) ?: RELEASES_PAGE, prefs.getString(KEY_PAGE, null) ?: RELEASES_PAGE)
+            UpdateInfo(
+                v,
+                prefs.getString(KEY_APK, null) ?: RELEASES_PAGE,
+                prefs.getString(KEY_PAGE, null) ?: RELEASES_PAGE,
+                prefs.getString(KEY_NOTES, null).orEmpty(),
+            )
         } else null
         val avail = _available.value
         val file = avail?.let { apkFile(context, it.version) }
@@ -144,6 +278,7 @@ object Updates {
         val edit = prefs.edit().putLong(KEY_LAST_CHECK, now)
         if (info != null) {
             edit.putString(KEY_VERSION, info.version).putString(KEY_APK, info.apkUrl).putString(KEY_PAGE, info.pageUrl)
+                .putString(KEY_NOTES, info.notes)
         }
         edit.apply()
         load(context)
@@ -175,7 +310,8 @@ object Updates {
                 ?.map { it as JsonObject }
                 ?.firstOrNull { it["name"]?.jsonPrimitive?.content?.endsWith(".apk") == true }
                 ?.get("browser_download_url")?.jsonPrimitive?.content
-            return UpdateInfo(tag.removePrefix("v"), apk ?: page, page)
+            val body = (obj["body"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull.orEmpty()
+            return UpdateInfo(tag.removePrefix("v"), apk ?: page, page, body)
         } finally {
             conn.disconnect()
         }

@@ -233,4 +233,13 @@
         <item quantity="many">%d osoby</item>
         <item quantity="other">%d osob</item>
     </plurals>
+    <string name="update_current">Máte verzi %1$s</string>
+    <string name="update_whats_new">Co je nového</string>
+    <string name="update_now">Aktualizovat</string>
+    <string name="update_later">Později</string>
+    <string name="update_downloading">Stahování… %1$d%%</string>
+    <string name="update_installing">Instalace…</string>
+    <string name="update_failed">Aktualizace se nezdařila. Zkuste to znovu.</string>
+    <string name="update_retry">Zkusit znovu</string>
+    <string name="update_no_notes">Opravy a vylepšení</string>
 </resources>

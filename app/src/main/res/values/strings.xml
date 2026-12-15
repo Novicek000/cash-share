@@ -229,4 +229,13 @@
         <item quantity="one">%d person</item>
         <item quantity="other">%d people</item>
     </plurals>
+    <string name="update_current">You have version %1$s</string>
+    <string name="update_whats_new">What\'s new</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_installing">Installing…</string>
+    <string name="update_failed">Update failed. Please try again.</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_no_notes">Fixes and improvements</string>
 </resources>

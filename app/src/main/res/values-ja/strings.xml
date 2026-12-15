@@ -224,4 +224,13 @@
     <plurals name="people_in_group">
         <item quantity="other">%d 人</item>
     </plurals>
+    <string name="update_current">現在のバージョン：%1$s</string>
+    <string name="update_whats_new">新機能</string>
+    <string name="update_now">アップデート</string>
+    <string name="update_later">あとで</string>
+    <string name="update_downloading">ダウンロード中… %1$d%%</string>
+    <string name="update_installing">インストール中…</string>
+    <string name="update_failed">アップデートに失敗しました。もう一度お試しください。</string>
+    <string name="update_retry">再試行</string>
+    <string name="update_no_notes">修正と改善</string>
 </resources>

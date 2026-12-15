@@ -227,4 +227,13 @@
         <item quantity="one">%d persona</item>
         <item quantity="other">%d personas</item>
     </plurals>
+    <string name="update_current">Tienes la versión %1$s</string>
+    <string name="update_whats_new">Novedades</string>
+    <string name="update_now">Actualizar</string>
+    <string name="update_later">Más tarde</string>
+    <string name="update_downloading">Descargando… %1$d%%</string>
+    <string name="update_installing">Instalando…</string>
+    <string name="update_failed">No se pudo actualizar. Inténtalo de nuevo.</string>
+    <string name="update_retry">Reintentar</string>
+    <string name="update_no_notes">Correcciones y mejoras</string>
 </resources>

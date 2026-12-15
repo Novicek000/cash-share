@@ -32,8 +32,10 @@ object Notifications {
 
     fun showUpdate(context: Context, info: pl.cashshare.util.UpdateInfo, apk: java.io.File?) {
         if (!canNotify(context)) return
-        val intent = if (apk != null) pl.cashshare.util.Updates.installIntent(context, apk)
-        else Intent(Intent.ACTION_VIEW, android.net.Uri.parse(info.apkUrl))
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(MainActivity.EXTRA_SHOW_UPDATE, true)
+        }
         val pi = PendingIntent.getActivity(context, 999_001, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)

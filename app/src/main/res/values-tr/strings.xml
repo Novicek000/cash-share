@@ -227,4 +227,13 @@
         <item quantity="one">%d kişi</item>
         <item quantity="other">%d kişi</item>
     </plurals>
+    <string name="update_current">Sürümünüz: %1$s</string>
+    <string name="update_whats_new">Yenilikler</string>
+    <string name="update_now">Güncelle</string>
+    <string name="update_later">Sonra</string>
+    <string name="update_downloading">İndiriliyor… %%%1$d</string>
+    <string name="update_installing">Yükleniyor…</string>
+    <string name="update_failed">Güncelleme başarısız. Tekrar deneyin.</string>
+    <string name="update_retry">Tekrar dene</string>
+    <string name="update_no_notes">Düzeltmeler ve iyileştirmeler</string>
 </resources>

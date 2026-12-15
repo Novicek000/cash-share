@@ -93,8 +93,8 @@ fun AppRoot(
         val updates = pl.cashshare.util.Updates
         updates.load(context)
         val info = updates.check(context) ?: return@LaunchedEffect
-        val apk = updates.download(context, info) ?: return@LaunchedEffect
-        if (updates.shouldAutoOpen(context, info.version)) updates.install(context, apk)
+        // Show the full-screen "new version" page (at most once a day per version).
+        if (settings.onboarded && updates.shouldAutoOpen(context, info.version)) updates.openScreen()
     }
 
     LaunchedEffect(openDebtId, settings.onboarded) {

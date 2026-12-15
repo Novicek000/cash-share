@@ -230,4 +230,13 @@
         <item quantity="many">%d pessoas</item>
         <item quantity="other">%d pessoas</item>
     </plurals>
+    <string name="update_current">Você tem a versão %1$s</string>
+    <string name="update_whats_new">Novidades</string>
+    <string name="update_now">Atualizar</string>
+    <string name="update_later">Mais tarde</string>
+    <string name="update_downloading">Baixando… %1$d%%</string>
+    <string name="update_installing">Instalando…</string>
+    <string name="update_failed">Falha na atualização. Tente novamente.</string>
+    <string name="update_retry">Tentar novamente</string>
+    <string name="update_no_notes">Correções e melhorias</string>
 </resources>

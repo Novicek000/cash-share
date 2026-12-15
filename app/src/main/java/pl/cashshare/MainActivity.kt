@@ -45,12 +45,15 @@ class MainActivity : FragmentActivity() {
                 if (locked.value && settings.lockEnabled) {
                     LockScreen(onUnlocked = { locked.value = false })
                 } else {
-                    AppRoot(
-                        openDebtId = openDebt.longValue,
-                        onDebtOpened = { openDebt.longValue = 0L },
-                        openAddDirection = openAdd.intValue,
-                        onAddOpened = { openAdd.intValue = NO_ADD },
-                    )
+                    androidx.compose.foundation.layout.Box {
+                        AppRoot(
+                            openDebtId = openDebt.longValue,
+                            onDebtOpened = { openDebt.longValue = 0L },
+                            openAddDirection = openAdd.intValue,
+                            onAddOpened = { openAdd.intValue = NO_ADD },
+                        )
+                        pl.cashshare.ui.screens.UpdateOverlay()
+                    }
                 }
             }
         }
@@ -84,6 +87,10 @@ class MainActivity : FragmentActivity() {
     private fun handleIntent(intent: Intent?) {
         val id = intent?.getLongExtra(EXTRA_DEBT_ID, 0L) ?: 0L
         if (id > 0) openDebt.longValue = id
+        if (intent?.getBooleanExtra(EXTRA_SHOW_UPDATE, false) == true) {
+            pl.cashshare.util.Updates.load(this)
+            pl.cashshare.util.Updates.openScreen()
+        }
         when (intent?.action) {
             ACTION_ADD_I_OWE -> openAdd.intValue = Direction.I_OWE
             ACTION_ADD_OWED -> openAdd.intValue = Direction.OWED_TO_ME
@@ -92,6 +99,7 @@ class MainActivity : FragmentActivity() {
 
     companion object {
         const val EXTRA_DEBT_ID = "debt_id"
+        const val EXTRA_SHOW_UPDATE = "show_update"
         const val ACTION_ADD_I_OWE = "pl.cashshare.action.ADD_I_OWE"
         const val ACTION_ADD_OWED = "pl.cashshare.action.ADD_OWED"
         const val NO_ADD = -2

@@ -116,9 +116,15 @@ jobs:
           if gh release view "v${VERSION}" > /dev/null 2>&1; then
             echo "Release v${VERSION} already exists"
           else
+            # "What's new" shown in the app comes from changelog/<version>.md (## en / ## pl ... sections).
+            if [ -f "changelog/${VERSION}.md" ]; then
+              NOTES=(--notes-file "changelog/${VERSION}.md")
+            else
+              NOTES=(--generate-notes)
+            fi
             gh release create "v${VERSION}" "CashShare-${VERSION}.apk" \
               --target "${GITHUB_SHA}" \
               --title "Cash Share ${VERSION}" \
-              --generate-notes \
+              "${NOTES[@]}" \
               --latest
           fi

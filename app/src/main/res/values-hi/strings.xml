@@ -227,4 +227,13 @@
         <item quantity="one">%d व्यक्ति</item>
         <item quantity="other">%d लोग</item>
     </plurals>
+    <string name="update_current">आपके पास संस्करण %1$s है</string>
+    <string name="update_whats_new">नया क्या है</string>
+    <string name="update_now">अपडेट करें</string>
+    <string name="update_later">बाद में</string>
+    <string name="update_downloading">डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="update_installing">इंस्टॉल हो रहा है…</string>
+    <string name="update_failed">अपडेट विफल रहा। फिर से कोशिश करें।</string>
+    <string name="update_retry">फिर से कोशिश करें</string>
+    <string name="update_no_notes">सुधार और बेहतरी</string>
 </resources>

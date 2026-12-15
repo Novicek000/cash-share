@@ -70,6 +70,14 @@ class LogicTest {
         assertEquals(3L, d.periods(LocalDate.of(2027, 3, 10)))
     }
 
+    @Test fun releaseNotesPickLanguage() {
+        val body = "## en\n- Group SMS\n- **Widget**\n## pl\n- Grupowy SMS\n"
+        assertEquals(listOf("Grupowy SMS"), Updates.notesFor(body, "pl"))
+        assertEquals(listOf("Group SMS", "Widget"), Updates.notesFor(body, "de"))
+        val generated = "## What's Changed\n* Cash Share 1.0.6 by @someone in https://github.com/x/y/pull/8\n\n**Full Changelog**: https://x"
+        assertEquals(listOf("Cash Share 1.0.6"), Updates.notesFor(generated, "pl"))
+    }
+
     @Test fun monthlyWithPlannedEnd() {
         val d = Debt(personId = 1, direction = 1, title = "Internet", amountMinor = 2000, currency = "PLN", monthly = true,
             startDate = LocalDate.of(2027, 1, 10).toEpochMillis(), endDate = LocalDate.of(2027, 3, 10).toEpochMillis())
