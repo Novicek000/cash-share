@@ -45,6 +45,7 @@ jobs:
 
       - name: Publish widget screenshots (for review before release)
         if: github.event_name == 'push'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -53,7 +54,7 @@ jobs:
           (cd shots/files/widget-shots && zip -q "$GITHUB_WORKSPACE/widget-shots.zip" *.png)
           gh release view widget-preview > /dev/null 2>&1 || gh release create widget-preview --prerelease --latest=false \
             --title "Widget preview (CI)" --notes "Screenshots of the home screen widget rendered on the CI emulator."
-          gh release upload widget-preview widget-shots.zip --clobber
+          gh release upload widget-preview widget-shots.zip --clobber || { sleep 10; gh release upload widget-preview widget-shots.zip --clobber; }
 
       - name: Show test failures
         if: failure()
