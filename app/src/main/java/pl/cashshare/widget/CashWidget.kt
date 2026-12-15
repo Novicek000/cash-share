@@ -138,6 +138,10 @@ fun WidgetBody(data: WidgetData) {
     val onAccentContainer = if (owe) colors.onTertiaryContainer else colors.onPrimaryContainer
     val openApp = actionStartActivity<MainActivity>()
 
+    if (size.height < 64.dp) {
+        TinyWidget(data, accent)
+        return
+    }
     // Glance keeps at most 10 children per container, so spacing is done with padding and the
     // rows live in their own column.
     val compact = size.height < 110.dp
@@ -146,7 +150,8 @@ fun WidgetBody(data: WidgetData) {
     val padV = if (compact) 6.dp else 12.dp
     val toggleH = if (compact) 26.dp else 34.dp
     val gap = if (compact) 2.dp else 6.dp
-    val totalSp = when { compact -> 20; narrow -> 22; else -> 26 }
+    val long = data.total.length > 9
+    val totalSp = when { narrow && long -> 18; compact -> 20; narrow -> 22; long && size.width < 230.dp -> 22; else -> 26 }
     val totalH = when { compact -> 26.dp; narrow -> 30.dp; else -> 34.dp }
     val rowGap = 6.dp
     val footer = !compact && size.height >= 180.dp
@@ -237,6 +242,32 @@ fun WidgetBody(data: WidgetData) {
                 }
             }
         }
+    }
+}
+
+/** 1-cell-high widget: direction label (tap to switch) above the total. */
+@Composable
+private fun TinyWidget(data: WidgetData, accent: ColorProvider) {
+    val context = LocalContext.current
+    val owe = data.direction == Direction.I_OWE
+    val other = if (owe) Direction.OWED_TO_ME else Direction.I_OWE
+    Column(
+        modifier = GlanceModifier.fillMaxSize()
+            .shape(R.drawable.widget_round_28, GlanceTheme.colors.widgetBackground)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clickable(actionRunCallback<SetDirectionAction>(actionParametersOf(TARGET_KEY to other))),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "⇄ " + context.getString(if (owe) R.string.widget_i_owe else R.string.widget_owed_to_me),
+            style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.Medium),
+            maxLines = 1,
+        )
+        Text(
+            text = data.total,
+            style = TextStyle(color = accent, fontSize = if (data.total.length > 9) 16.sp else 18.sp, fontWeight = FontWeight.Bold),
+            maxLines = 1,
+        )
     }
 }
 
