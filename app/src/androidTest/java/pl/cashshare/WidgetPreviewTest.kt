@@ -53,12 +53,12 @@ class WidgetPreviewTest {
         ),
     )
     private val owe = WidgetData(Direction.I_OWE, "2 721,43 zł", listOf(WidgetRow("Paulinka", "2 721,43 zł", 0.35f, 272143)))
-    private val empty = WidgetData(Direction.OWED_TO_ME, "", emptyList())
+    private val empty = WidgetData(Direction.OWED_TO_ME, "0 zł", emptyList())
 
     // Roughly 2x1, 2x2, 3x1, 3x2, 4x1, 4x2, 3x3, 4x3, 4x4 launcher cells.
     private val sizes = listOf(
         DpSize(130.dp, 70.dp), DpSize(130.dp, 150.dp), DpSize(200.dp, 70.dp), DpSize(200.dp, 150.dp),
-        DpSize(270.dp, 80.dp), DpSize(270.dp, 160.dp), DpSize(200.dp, 230.dp), DpSize(270.dp, 240.dp), DpSize(300.dp, 330.dp),
+        DpSize(270.dp, 80.dp), DpSize(270.dp, 160.dp), DpSize(200.dp, 230.dp), DpSize(270.dp, 240.dp), DpSize(300.dp, 330.dp), DpSize(110.dp, 50.dp), DpSize(350.dp, 420.dp),
     )
 
     @Test fun renderAllSizes() {

@@ -120,7 +120,8 @@ fun widgetData(people: List<PersonWithDebts>, defaultCurrency: String, direction
         WidgetRow(name, byCur.formatJoined(defaultCurrency), e.debts.overallProgress(), byCur.values.sum())
     }
     val totals = people.flatMap { p -> p.debts.filter { it.debt.direction == direction } }.remainingByCurrency()
-    return WidgetData(direction, totals.formatJoined(defaultCurrency), rows)
+    val total = totals.formatJoined(defaultCurrency).ifEmpty { Money.format(0, defaultCurrency) }
+    return WidgetData(direction, total, rows)
 }
 
 private fun GlanceModifier.shape(res: Int, color: ColorProvider): GlanceModifier =
@@ -137,26 +138,33 @@ fun WidgetBody(data: WidgetData) {
     val onAccentContainer = if (owe) colors.onTertiaryContainer else colors.onPrimaryContainer
     val openApp = actionStartActivity<MainActivity>()
 
+    // Glance keeps at most 10 children per container, so spacing is done with padding and the
+    // rows live in their own column.
     val compact = size.height < 110.dp
     val narrow = size.width < 180.dp
-    val pad = if (compact) 8.dp else 12.dp
-    val toggleH = if (compact) 30.dp else 36.dp
-    val totalSp = if (compact || narrow) 20 else 28
-    val totalH = if (totalSp == 20) 28.dp else 38.dp
-    val bars = !narrow && size.height >= 200.dp
-    val rowH = if (bars) 50.dp else 40.dp
+    val padH = if (compact) 8.dp else 12.dp
+    val padV = if (compact) 6.dp else 12.dp
+    val toggleH = if (compact) 26.dp else 34.dp
+    val gap = if (compact) 2.dp else 6.dp
+    val totalSp = when { compact -> 20; narrow -> 22; else -> 26 }
+    val totalH = when { compact -> 26.dp; narrow -> 30.dp; else -> 34.dp }
     val rowGap = 6.dp
-    val footer = !compact && size.height >= 170.dp
-    val footerH = 32.dp
-    val avail = size.height - pad * 2 - toggleH - 8.dp - totalH - 8.dp - (if (footer) footerH + 6.dp else 0.dp)
-    val fit = if (compact) 0 else ((avail + rowGap).value / (rowH + rowGap).value).toInt().coerceAtLeast(0)
-    val shown = data.rows.take(fit)
+    val footer = !compact && size.height >= 180.dp
+    val footerH = 30.dp
+    val avail = size.height - padV * 2 - toggleH - gap - totalH - rowGap - (if (footer) footerH + rowGap else 0.dp)
+    fun fitting(rowH: Float) = if (compact) 0 else ((avail.value + rowGap.value) / (rowH + rowGap.value)).toInt().coerceIn(0, 8)
+    val fitPlain = fitting(36f)
+    val fitBars = fitting(46f)
+    // Progress bars only when they don't push a row out.
+    val bars = !narrow && fitBars > 0 && fitBars >= minOf(data.rows.size, fitPlain)
+    val rowH = if (bars) 46.dp else 36.dp
+    val shown = data.rows.take(if (bars) fitBars else fitPlain)
     val hidden = data.rows.size - shown.size
 
     Column(
         modifier = GlanceModifier.fillMaxSize()
             .shape(R.drawable.widget_round_28, colors.widgetBackground)
-            .padding(pad),
+            .padding(horizontal = padH, vertical = padV),
     ) {
         // Each half sets its own direction (a double tap never flips it back) and has a solid
         // background either way, so the unselected label always stays readable.
@@ -166,71 +174,32 @@ fun WidgetBody(data: WidgetData) {
                 .padding(3.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Segment(context.getString(R.string.widget_owed_to_me), !owe, colors.primary, colors.onPrimary, Direction.OWED_TO_ME)
-            Spacer(GlanceModifier.width(3.dp))
-            Segment(context.getString(R.string.widget_i_owe), owe, colors.tertiary, colors.onTertiary, Direction.I_OWE)
+            val fs = if (narrow) 11 else 13
+            Segment(context.getString(R.string.widget_owed_to_me), !owe, colors.primary, colors.onPrimary, Direction.OWED_TO_ME, fs)
+            Segment(context.getString(R.string.widget_i_owe), owe, colors.tertiary, colors.onTertiary, Direction.I_OWE, fs)
         }
-        Spacer(GlanceModifier.height(8.dp))
-        Text(
-            text = data.total.ifEmpty { "0" },
-            style = TextStyle(color = accent, fontSize = totalSp.sp, fontWeight = FontWeight.Bold),
-            maxLines = 1,
-            modifier = GlanceModifier.fillMaxWidth().height(totalH).clickable(openApp),
-        )
+        Box(
+            modifier = GlanceModifier.fillMaxWidth().height(totalH + gap).padding(top = gap).clickable(openApp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                text = data.total,
+                style = TextStyle(color = accent, fontSize = totalSp.sp, fontWeight = FontWeight.Bold),
+                maxLines = 1,
+            )
+        }
         if (!compact) {
-            Spacer(GlanceModifier.height(8.dp))
-            if (data.rows.isEmpty()) {
-                Text(
-                    text = context.getString(R.string.widget_empty),
-                    style = TextStyle(color = colors.onSurfaceVariant, fontSize = 14.sp),
-                    modifier = GlanceModifier.clickable(openApp),
-                )
-            }
-            shown.forEachIndexed { i, row ->
-                if (i > 0) Spacer(GlanceModifier.height(rowGap))
-                Row(
-                    modifier = GlanceModifier.fillMaxWidth().height(rowH)
-                        .shape(R.drawable.widget_round_18, colors.surfaceVariant)
-                        .padding(horizontal = 8.dp)
-                        .clickable(openApp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (!narrow) {
-                        Box(
-                            modifier = GlanceModifier.size(28.dp).shape(R.drawable.widget_circle, accentContainer),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = row.name.trim().take(1).uppercase(),
-                                style = TextStyle(color = onAccentContainer, fontSize = 13.sp, fontWeight = FontWeight.Bold),
-                            )
-                        }
-                        Spacer(GlanceModifier.width(8.dp))
-                    }
-                    Column(modifier = GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-                        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = row.name,
-                                style = TextStyle(color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium),
-                                maxLines = 1,
-                                modifier = GlanceModifier.defaultWeight(),
-                            )
-                            Spacer(GlanceModifier.width(6.dp))
-                            Text(
-                                text = row.amount,
-                                style = TextStyle(color = colors.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold),
-                                maxLines = 1,
-                            )
-                        }
-                        if (bars) {
-                            Spacer(GlanceModifier.height(5.dp))
-                            LinearProgressIndicator(
-                                progress = row.progress,
-                                modifier = GlanceModifier.fillMaxWidth().height(5.dp),
-                                color = accent,
-                                backgroundColor = colors.widgetBackground,
-                            )
-                        }
+            Column(modifier = GlanceModifier.fillMaxWidth().padding(top = rowGap)) {
+                if (data.rows.isEmpty()) {
+                    Text(
+                        text = context.getString(R.string.widget_empty),
+                        style = TextStyle(color = colors.onSurfaceVariant, fontSize = 14.sp),
+                        modifier = GlanceModifier.clickable(openApp),
+                    )
+                }
+                shown.forEachIndexed { i, row ->
+                    Box(modifier = GlanceModifier.fillMaxWidth().padding(top = if (i > 0) rowGap else 0.dp)) {
+                        WidgetRowView(row, rowH, bars, narrow, accent, accentContainer, onAccentContainer, openApp)
                     }
                 }
             }
@@ -272,9 +241,68 @@ fun WidgetBody(data: WidgetData) {
 }
 
 @Composable
-private fun RowScope.Segment(text: String, selected: Boolean, bg: ColorProvider, fg: ColorProvider, target: Int) {
+private fun WidgetRowView(
+    row: WidgetRow,
+    rowH: androidx.compose.ui.unit.Dp,
+    bars: Boolean,
+    narrow: Boolean,
+    accent: ColorProvider,
+    accentContainer: ColorProvider,
+    onAccentContainer: ColorProvider,
+    openApp: androidx.glance.action.Action,
+) {
+    val colors = GlanceTheme.colors
+    Row(
+        modifier = GlanceModifier.fillMaxWidth().height(rowH)
+            .shape(R.drawable.widget_round_18, colors.surfaceVariant)
+            .padding(horizontal = 8.dp)
+            .clickable(openApp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (!narrow) {
+            Box(
+                modifier = GlanceModifier.size(26.dp).shape(R.drawable.widget_circle, accentContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = row.name.trim().take(1).uppercase(),
+                    style = TextStyle(color = onAccentContainer, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                )
+            }
+            Spacer(GlanceModifier.width(8.dp))
+        }
+        Column(modifier = GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = row.name,
+                    style = TextStyle(color = colors.onSurface, fontSize = if (narrow) 13.sp else 14.sp, fontWeight = FontWeight.Medium),
+                    maxLines = 1,
+                    modifier = GlanceModifier.defaultWeight(),
+                )
+                Text(
+                    text = row.amount,
+                    style = TextStyle(color = colors.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                    modifier = GlanceModifier.padding(start = 6.dp),
+                )
+            }
+            if (bars) {
+                Spacer(GlanceModifier.height(5.dp))
+                LinearProgressIndicator(
+                    progress = row.progress,
+                    modifier = GlanceModifier.fillMaxWidth().height(5.dp),
+                    color = accent,
+                    backgroundColor = colors.widgetBackground,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.Segment(text: String, selected: Boolean, bg: ColorProvider, fg: ColorProvider, target: Int, fontSp: Int) {
     Box(
-        modifier = GlanceModifier.defaultWeight().fillMaxHeight()
+        modifier = GlanceModifier.defaultWeight().fillMaxHeight().padding(horizontal = 1.dp)
             // Always set a background: RemoteViews keep the previous one if it is left out.
             .shape(R.drawable.widget_round_pill, if (selected) bg else GlanceTheme.colors.surfaceVariant)
             .clickable(actionRunCallback<SetDirectionAction>(actionParametersOf(TARGET_KEY to target))),
@@ -284,7 +312,7 @@ private fun RowScope.Segment(text: String, selected: Boolean, bg: ColorProvider,
             text = text,
             style = TextStyle(
                 color = if (selected) fg else GlanceTheme.colors.onSurfaceVariant,
-                fontSize = 13.sp,
+                fontSize = fontSp.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             ),
             maxLines = 1,
