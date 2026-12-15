@@ -185,7 +185,8 @@ fun PersonScreen(personId: Long, onBack: () -> Unit, onOpenDebt: (Long) -> Unit,
                             }
                         }
                     }
-                    if (owedMe.isNotEmpty()) {
+                    // Only when something is actually left to pay (a paid-up monthly debt has nothing to remind about).
+                    if (owedMe.any { it.remaining > 0 }) {
                         Spacer(Modifier.height(8.dp))
                         val text = Remind.message(context, owedMe)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
