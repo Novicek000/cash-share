@@ -243,4 +243,6 @@
     <string name="pay_window_desc">Jeden Monat wird die Rate am %1$d. hinzugefügt und ist bis zum %2$d. fällig.</string>
     <string name="pay_window_label">Monatliche Zahlung</string>
     <string name="pay_by">Zahlen bis</string>
+    <string name="widget_add">Hinzufügen</string>
+    <string name="widget_more">+%1$d weitere</string>
 </resources>

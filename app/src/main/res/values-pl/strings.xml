@@ -249,4 +249,6 @@
     <string name="pay_window_desc">Co miesiąc rata pojawia się %1$d. dnia i trzeba ją zapłacić do %2$d. dnia.</string>
     <string name="pay_window_label">Płatność co miesiąc</string>
     <string name="pay_by">Zapłacić do</string>
+    <string name="widget_add">Dodaj</string>
+    <string name="widget_more">+%1$d więcej</string>
 </resources>

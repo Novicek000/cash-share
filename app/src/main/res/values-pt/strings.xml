@@ -246,4 +246,6 @@
     <string name="pay_window_desc">Todo mês a parcela é adicionada no dia %1$d e deve ser paga até o dia %2$d.</string>
     <string name="pay_window_label">Pagamento mensal</string>
     <string name="pay_by">Pagar até</string>
+    <string name="widget_add">Adicionar</string>
+    <string name="widget_more">+%1$d mais</string>
 </resources>

@@ -39,7 +39,20 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: ./gradlew connectedDebugAndroidTest --stacktrace
+          script: |
+            ./gradlew connectedDebugAndroidTest --stacktrace -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true
+            mkdir -p widget-shots && adb pull /sdcard/Android/data/pl.cashshare/files/widget-shots/. widget-shots/ || true
+
+      - name: Publish widget screenshots (for review before release)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls widget-shots/*.png > /dev/null 2>&1 || exit 0
+          (cd widget-shots && zip -q ../widget-shots.zip *.png)
+          gh release view widget-preview > /dev/null 2>&1 || gh release create widget-preview --prerelease --latest=false \
+            --title "Widget preview (CI)" --notes "Screenshots of the home screen widget rendered on the CI emulator."
+          gh release upload widget-preview widget-shots.zip --clobber
 
       - name: Show test failures
         if: failure()

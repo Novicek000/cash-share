@@ -240,4 +240,6 @@
     <string name="pay_window_desc">每月%1$d日计入分期，需在%2$d日前付款。</string>
     <string name="pay_window_label">每月付款</string>
     <string name="pay_by">付款截止</string>
+    <string name="widget_add">添加</string>
+    <string name="widget_more">还有%1$d项</string>
 </resources>

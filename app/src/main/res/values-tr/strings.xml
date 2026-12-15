@@ -243,4 +243,6 @@
     <string name="pay_window_desc">Her ay taksit %1$d. gün eklenir ve %2$d. güne kadar ödenmelidir.</string>
     <string name="pay_window_label">Aylık ödeme</string>
     <string name="pay_by">Son ödeme</string>
+    <string name="widget_add">Ekle</string>
+    <string name="widget_more">+%1$d daha</string>
 </resources>

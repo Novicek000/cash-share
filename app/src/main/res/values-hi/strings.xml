@@ -243,4 +243,6 @@
     <string name="pay_window_desc">हर महीने किस्त दिन %1$d को जुड़ती है और दिन %2$d तक चुकानी है।</string>
     <string name="pay_window_label">हर महीने भुगतान</string>
     <string name="pay_by">भुगतान की अंतिम तिथि</string>
+    <string name="widget_add">जोड़ें</string>
+    <string name="widget_more">+%1$d और</string>
 </resources>

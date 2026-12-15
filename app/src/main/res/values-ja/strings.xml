@@ -240,4 +240,6 @@
     <string name="pay_window_desc">毎月%1$d日に追加され、%2$d日までに支払います。</string>
     <string name="pay_window_label">毎月の支払い</string>
     <string name="pay_by">支払期限</string>
+    <string name="widget_add">追加</string>
+    <string name="widget_more">他%1$d件</string>
 </resources>

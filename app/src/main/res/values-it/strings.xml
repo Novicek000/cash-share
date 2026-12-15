@@ -246,4 +246,6 @@
     <string name="pay_window_desc">Ogni mese la rata viene aggiunta il giorno %1$d e va pagata entro il giorno %2$d.</string>
     <string name="pay_window_label">Pagamento mensile</string>
     <string name="pay_by">Pagare entro</string>
+    <string name="widget_add">Aggiungi</string>
+    <string name="widget_more">+%1$d altri</string>
 </resources>

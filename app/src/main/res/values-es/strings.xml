@@ -243,4 +243,6 @@
     <string name="pay_window_desc">Cada mes la cuota se añade el día %1$d y debe pagarse antes del día %2$d.</string>
     <string name="pay_window_label">Pago mensual</string>
     <string name="pay_by">Pagar antes de</string>
+    <string name="widget_add">Añadir</string>
+    <string name="widget_more">+%1$d más</string>
 </resources>
