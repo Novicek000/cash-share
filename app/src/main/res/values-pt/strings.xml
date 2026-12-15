@@ -239,4 +239,11 @@
     <string name="update_failed">Falha na atualização. Tente novamente.</string>
     <string name="update_retry">Tentar novamente</string>
     <string name="update_no_notes">Correções e melhorias</string>
+    <string name="pay_window">Pagamento: dias %1$d–%2$d</string>
+    <string name="set_pay_window">Dias de pagamento no mês (opcional)</string>
+    <string name="pay_window_title">Quando pagar todo mês</string>
+    <string name="pay_window_value">Dias %1$d–%2$d</string>
+    <string name="pay_window_desc">Todo mês a parcela é adicionada no dia %1$d e deve ser paga até o dia %2$d.</string>
+    <string name="pay_window_label">Pagamento mensal</string>
+    <string name="pay_by">Pagar até</string>
 </resources>

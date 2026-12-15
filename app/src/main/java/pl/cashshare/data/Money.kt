@@ -75,10 +75,24 @@ object Money {
     }
 }
 
+private fun LocalDate.atDay(day: Int): LocalDate = withDayOfMonth(day.coerceIn(1, lengthOfMonth()))
+
+/** True when a monthly payment window (e.g. 1st–10th) is set. */
+val Debt.hasPayWindow: Boolean get() = monthly && payFromDay != null && payToDay != null
+
+/**
+ * Date of the first monthly charge. With a payment window the instalment is charged on the
+ * window's first day, starting in the month of [Debt.startDate].
+ */
+fun Debt.firstCharge(): LocalDate {
+    val start = startDate.toLocalDate()
+    return if (hasPayWindow) start.atDay(payFromDay!!) else start
+}
+
 /** Number of monthly instalments charged so far (inclusive of the first one). */
 fun Debt.periods(now: LocalDate = today()): Long {
     if (!monthly) return 1
-    val start = startDate.toLocalDate()
+    val start = firstCharge()
     val end = endDate?.toLocalDate()?.let { if (it.isBefore(now)) it else now } ?: now
     if (end.isBefore(start)) return 0
     return ChronoUnit.MONTHS.between(start, end) + 1
@@ -86,7 +100,7 @@ fun Debt.periods(now: LocalDate = today()): Long {
 
 fun Debt.nextInstalment(now: LocalDate = today()): LocalDate? {
     if (!monthly) return null
-    val start = startDate.toLocalDate()
+    val start = firstCharge()
     val next = if (now.isBefore(start)) start else start.plusMonths(periods(now))
     val end = endDate?.toLocalDate()
     return if (end != null && next.isAfter(end)) null else next
@@ -105,8 +119,25 @@ val DebtWithRepayments.progress: Float get() = if (total <= 0) 1f else (paid.toF
 
 /** A debt is settled (archived) when fully repaid and, for monthly debts, the subscription has ended. */
 val DebtWithRepayments.isSettled: Boolean get() = remaining <= 0 && (!debt.monthly || debt.hasEnded())
+/** For a monthly debt with a payment window: the last day to pay the latest charged instalment. */
+fun Debt.currentPayDeadline(now: LocalDate = today()): LocalDate? {
+    if (!hasPayWindow) return null
+    val p = periods(now)
+    if (p <= 0) return null
+    val charge = firstCharge().plusMonths(p - 1)
+    val from = payFromDay!!
+    val to = payToDay!!
+    return if (to >= from) charge.atDay(to) else charge.plusMonths(1).atDay(to)
+}
+
 val DebtWithRepayments.isOverdue: Boolean
-    get() = !isSettled && remaining > 0 && debt.dueDate != null && debt.dueDate.toLocalDate().isBefore(today())
+    get() {
+        if (isSettled || remaining <= 0) return false
+        if (debt.dueDate != null && debt.dueDate.toLocalDate().isBefore(today())) return true
+        val deadline = debt.currentPayDeadline() ?: return false
+        // Late if this month's window has passed, or older instalments are still unpaid.
+        return deadline.isBefore(today()) || remaining > debt.amountMinor
+    }
 
 fun DebtFull.toDwr() = DebtWithRepayments(debt, repayments)
 

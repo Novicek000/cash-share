@@ -236,4 +236,11 @@
     <string name="update_failed">अपडेट विफल रहा। फिर से कोशिश करें।</string>
     <string name="update_retry">फिर से कोशिश करें</string>
     <string name="update_no_notes">सुधार और बेहतरी</string>
+    <string name="pay_window">भुगतान: दिन %1$d–%2$d</string>
+    <string name="set_pay_window">महीने में भुगतान के दिन (वैकल्पिक)</string>
+    <string name="pay_window_title">हर महीने कब भुगतान करें</string>
+    <string name="pay_window_value">दिन %1$d–%2$d</string>
+    <string name="pay_window_desc">हर महीने किस्त दिन %1$d को जुड़ती है और दिन %2$d तक चुकानी है।</string>
+    <string name="pay_window_label">हर महीने भुगतान</string>
+    <string name="pay_by">भुगतान की अंतिम तिथि</string>
 </resources>

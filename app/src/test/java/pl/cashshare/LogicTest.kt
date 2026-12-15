@@ -13,6 +13,8 @@ import pl.cashshare.data.Person
 import pl.cashshare.data.PersonWithDebts
 import pl.cashshare.data.Repayment
 import pl.cashshare.data.entries
+import pl.cashshare.data.currentPayDeadline
+import pl.cashshare.data.firstCharge
 import pl.cashshare.data.hasEnded
 import pl.cashshare.data.isSettled
 import pl.cashshare.data.nextInstalment
@@ -76,6 +78,18 @@ class LogicTest {
         assertEquals(listOf("Group SMS", "Widget"), Updates.notesFor(body, "de"))
         val generated = "## What's Changed\n* Cash Share 1.0.6 by @someone in https://github.com/x/y/pull/8\n\n**Full Changelog**: https://x"
         assertEquals(listOf("Cash Share 1.0.6"), Updates.notesFor(generated, "pl"))
+    }
+
+    @Test fun monthlyPayWindow() {
+        val d = Debt(personId = 1, direction = 1, title = "Internet", amountMinor = 2000, currency = "PLN", monthly = true,
+            startDate = LocalDate.of(2027, 1, 15).toEpochMillis(), payFromDay = 1, payToDay = 10)
+        // Charged on the 1st, starting in the start month.
+        assertEquals(LocalDate.of(2027, 1, 1), d.firstCharge())
+        assertEquals(2L, d.periods(LocalDate.of(2027, 2, 1)))
+        assertEquals(LocalDate.of(2027, 2, 10), d.currentPayDeadline(LocalDate.of(2027, 2, 5)))
+        assertEquals(LocalDate.of(2027, 3, 1), d.nextInstalment(LocalDate.of(2027, 2, 5)))
+        val late = d.copy(payFromDay = 25, payToDay = 31)
+        assertEquals(LocalDate.of(2027, 2, 28), late.currentPayDeadline(LocalDate.of(2027, 2, 26)))
     }
 
     @Test fun monthlyWithPlannedEnd() {

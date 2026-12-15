@@ -239,4 +239,11 @@
     <string name="update_failed">Échec de la mise à jour. Réessayez.</string>
     <string name="update_retry">Réessayer</string>
     <string name="update_no_notes">Corrections et améliorations</string>
+    <string name="pay_window">Paiement : jours %1$d–%2$d</string>
+    <string name="set_pay_window">Jours de paiement du mois (facultatif)</string>
+    <string name="pay_window_title">Quand payer chaque mois</string>
+    <string name="pay_window_value">Jours %1$d–%2$d</string>
+    <string name="pay_window_desc">Chaque mois, l\'échéance est ajoutée le %1$d et doit être payée avant le %2$d.</string>
+    <string name="pay_window_label">Paiement mensuel</string>
+    <string name="pay_by">Payer avant le</string>
 </resources>

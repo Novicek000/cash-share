@@ -236,4 +236,11 @@
     <string name="update_failed">No se pudo actualizar. Inténtalo de nuevo.</string>
     <string name="update_retry">Reintentar</string>
     <string name="update_no_notes">Correcciones y mejoras</string>
+    <string name="pay_window">Pago: días %1$d–%2$d</string>
+    <string name="set_pay_window">Días de pago del mes (opcional)</string>
+    <string name="pay_window_title">Cuándo pagar cada mes</string>
+    <string name="pay_window_value">Días %1$d–%2$d</string>
+    <string name="pay_window_desc">Cada mes la cuota se añade el día %1$d y debe pagarse antes del día %2$d.</string>
+    <string name="pay_window_label">Pago mensual</string>
+    <string name="pay_by">Pagar antes de</string>
 </resources>

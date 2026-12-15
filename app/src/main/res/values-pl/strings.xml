@@ -242,4 +242,11 @@
     <string name="update_failed">Nie udało się zaktualizować. Spróbuj ponownie.</string>
     <string name="update_retry">Spróbuj ponownie</string>
     <string name="update_no_notes">Poprawki i ulepszenia</string>
+    <string name="pay_window">Płatność: %1$d–%2$d dnia</string>
+    <string name="set_pay_window">Dni płatności w miesiącu (opcjonalnie)</string>
+    <string name="pay_window_title">Kiedy płacić co miesiąc</string>
+    <string name="pay_window_value">Od %1$d do %2$d dnia</string>
+    <string name="pay_window_desc">Co miesiąc rata pojawia się %1$d. dnia i trzeba ją zapłacić do %2$d. dnia.</string>
+    <string name="pay_window_label">Płatność co miesiąc</string>
+    <string name="pay_by">Zapłacić do</string>
 </resources>

@@ -10,6 +10,8 @@ import pl.cashshare.R
 import pl.cashshare.data.Direction
 import pl.cashshare.data.Money
 import pl.cashshare.data.isSettled
+import pl.cashshare.data.currentPayDeadline
+import pl.cashshare.data.firstCharge
 import pl.cashshare.data.hasEnded
 import pl.cashshare.data.periods
 import pl.cashshare.data.remaining
@@ -42,7 +44,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             if (dwr.isSettled) continue
             val amount = Money.format(dwr.remaining, debt.currency)
             val owe = debt.direction == Direction.I_OWE
-            val due = debt.dueDate?.toLocalDate()
+            val due = debt.dueDate?.toLocalDate() ?: debt.currentPayDeadline(now)
             if (due != null && dwr.remaining > 0) {
                 val key = when (due) {
                     tomorrow -> "due1:${debt.id}:$due"
@@ -59,7 +61,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 }
             }
             if (debt.monthly && !debt.hasEnded(now)) {
-                val start = debt.startDate.toLocalDate()
+                val start = debt.firstCharge()
                 val p = debt.periods(now)
                 val lastCharge = start.plusMonths(p - 1)
                 if (p > 1 && lastCharge == now) {

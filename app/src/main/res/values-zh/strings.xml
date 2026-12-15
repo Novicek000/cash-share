@@ -233,4 +233,11 @@
     <string name="update_failed">更新失败，请重试。</string>
     <string name="update_retry">重试</string>
     <string name="update_no_notes">修复与改进</string>
+    <string name="pay_window">付款：%1$d–%2$d日</string>
+    <string name="set_pay_window">每月付款日（可选）</string>
+    <string name="pay_window_title">每月何时付款</string>
+    <string name="pay_window_value">%1$d日–%2$d日</string>
+    <string name="pay_window_desc">每月%1$d日计入分期，需在%2$d日前付款。</string>
+    <string name="pay_window_label">每月付款</string>
+    <string name="pay_by">付款截止</string>
 </resources>
